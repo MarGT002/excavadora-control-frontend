@@ -22,6 +22,7 @@ import { initTheme } from './ui/theme.js';
 import { initRouter } from './views/router.js';
 import { InicioView } from './views/inicio-view.js';
 import { ControlView } from './views/control-view.js';
+import { SourceView } from './views/source-view.js';
 import { MonitorView } from './views/monitor-view.js';
 import { AdminView } from './views/admin-view.js';
 import { el } from './utils/dom.js';
@@ -33,6 +34,7 @@ const ROLES = { ADMIN: 'Administrador · empresa', USUARIO: 'Usuario · comprado
 initTheme();
 initIndicators();
 const control = new ControlView();
+new SourceView(control);           // Palancas | Gestos (5.1) | Teléfono (5.2)
 const monitor = new MonitorView();
 new InicioView();
 new AdminView();

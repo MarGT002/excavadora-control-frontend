@@ -62,6 +62,11 @@ GitHub Pages (HTML5 + CSS3 + Bootstrap 5 + ES Modules)
 | | `ui/indicators.js`, `ui/toast.js`, `ui/theme.js` | Tres indicadores, avisos accesibles y modo claro/oscuro. |
 | Vistas | `views/router.js` | Navegación `#control` / `#monitoreo` sin recargar. |
 | | `views/control-view.js` | Palancas (movimiento continuo), DETENER, funciones con estado y DEMO. |
+| | `views/source-view.js` | Selector de fuente de control exclusiva: Palancas · Gestos (5.1) · Teléfono (5.2). |
+| | `views/vision-panel.js`, `views/sensors-panel.js` | Paneles de las prácticas 5.1 y 5.2 integradas. |
+| | `views/source-common.js` | Adaptador `{send(nombre)}` de sus controladores sobre el `CommandService`. |
+| Práctica 5.1 | `cv/` | `gesture-engine.js`, `hand-tracker.js`, `camera.js`, `command-controller.js` (copiados sin cambios) y su `config.js`. |
+| Práctica 5.2 | `sensors/` | `orientation-engine.js`, `shake-engine.js`, `sensor-manager.js`, `command-controller.js` (sin cambios) y su `config.js`. |
 | | `views/monitor-view.js` | Último movimiento + tabla de 10 movimientos + resincronización. |
 
 ```
@@ -74,6 +79,9 @@ assets/
      core/     store.js · session.js · vehicle.js · reserva.js · catalog.js · command-service.js · demo-service.js · toggle-state.js · connectivity.js
      ui/       joystick.js · gamepad.js · indicators.js · toast.js · theme.js · modal.js · demo-editor.js
      views/    router.js · inicio-view.js · control-view.js · monitor-view.js · admin-view.js
+               source-view.js · source-common.js · vision-panel.js · sensors-panel.js
+     cv/       config.js · gesture-engine.js · hand-tracker.js · camera.js · command-controller.js   (práctica 5.1)
+     sensors/  config.js · orientation-engine.js · shake-engine.js · sensor-manager.js · command-controller.js   (práctica 5.2)
      utils/    format.js · validate.js · dom.js
 ```
 
@@ -110,6 +118,23 @@ Reglas: un POST al **cambiar** de dirección (nunca por píxel) y reenvíos cont
 **Funciones con estado:** Encender, Luces y Bocina alternan en el vehículo con cada pulso. Su estado ON/OFF se **estima** con los eventos `movimiento`/`demo_movimiento` publicados (de cualquier pestaña); al encender, las luces quedan activas. No es telemetría del dispositivo. El estado se guarda **por unidad** y arranca en OFF. Si el indicador no coincide con el carrito (p. ej. se reinició), **mantén presionado el botón o haz clic derecho**: corrige el indicador sin enviar comando.
 
 **Diseño:** la aplicación ocupa exactamente la pantalla (`100dvh`): no hay desplazamiento de página en celular vertical/horizontal, tableta ni escritorio; las palancas se dimensionan con *container queries* según el espacio disponible.
+
+## Fuentes de control (integración de las prácticas 5.1 y 5.2)
+
+Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono**. Solo una fuente controla a la vez:
+
+- La fuente elegida toma el control exclusivo del `CommandService` (como una palanca); las palancas, el control físico y los botones de funciones quedan bloqueados.
+- Cambiar de fuente envía **DETENER**, apaga la cámara o los sensores de la anterior y la nueva empieza en **modo local** (simula sin llamar a la API).
+- **Envío real** se habilita por separado en cada fuente y exige unidad, catálogo, WSS en línea, calibración y que no corra una DEMO.
+- DETENER (botón, `Esc`/`Espacio`) también detiene y desarma gestos y sensores. Salir de CONTROL, ocultar la página, perder la red o el WSS, cambiar de unidad o iniciar una DEMO los detiene o desarma.
+
+| Fuente | Cómo se usa | `origen` del movimiento |
+|---|---|---|
+| Palancas | Palancas en pantalla, teclado o control físico | `WEB_CONTROL` |
+| Gestos (cámara) | Mano izquierda: inclinar hacia la cámara/atrás = avanzar/retroceder, girar como volante = girar. Mano derecha: ☝️ subir brazo, ✌️ bajar brazo, L abrir pala, 👌 cerrar pala, 👍 encender, 🤟 luces, 🤙 bocina. Ambos puños = DETENER. | `WEB_VISION` |
+| Teléfono (sensores) | Abrir CONTROL en el teléfono. Inclinar adelante/atrás = avanzar/retroceder, a los lados = girar; sacudida arriba/abajo = subir/bajar brazo (pulso 0.5 s); botones para la pala y funciones. En envío real solo hay movimiento mientras se mantiene **Mantener para mover** (o la tecla `M`). | `WEB_SENSORES` |
+
+Los motores y controladores son los mismos archivos de las prácticas (sin DOM ni red); en CONTROL solo cambia su configuración (`REPEAT_MS: 600`, porque el ESP8266 mantiene cada orden ~1 s) y el adaptador de envío, que pasa por el `CommandService`: no se duplican rutas, catálogo ni la trazabilidad WSS. Las calibraciones usan las mismas claves de `localStorage` que las aplicaciones independientes.
 
 ## Indicadores
 

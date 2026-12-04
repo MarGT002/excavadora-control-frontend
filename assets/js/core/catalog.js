@@ -35,6 +35,7 @@ class Catalog {
   has(name) { return this.#byName.has(String(name).toUpperCase()); }
   byId(id) { return this.#byId.get(Number(id)) ?? null; }
   get size() { return this.#byName.size; }
+  get names() { return [...this.#byName.keys()]; }
 }
 
 export const catalog = new Catalog();

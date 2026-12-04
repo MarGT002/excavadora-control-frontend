@@ -4,6 +4,8 @@ import { catalog } from './catalog.js';
 import { bus, appState } from './store.js';
 
 const STOP = CONFIG.COMMANDS.STOP;
+// Orígenes propios de CONTROL: palancas/botones, gestos de la cámara (5.1) y sensores del teléfono (5.2)
+const ORIGENES = new Set([CONFIG.ORIGEN, ...Object.values(CONFIG.FUENTES).map((f) => f.origen)]);
 
 /**
  * ÚNICO servicio de envío de comandos (palancas + botones + DETENER).
@@ -14,6 +16,7 @@ const STOP = CONFIG.COMMANDS.STOP;
  *  - Un solo movimiento en vuelo; de las palancas se conserva solo el último (sin ráfagas).
  *  - Con una palanca en uso, la otra palanca y los botones quedan bloqueados.
  *  - Con una DEMO en ejecución solo se admite DETENER.
+ *  - Gestos (5.1) y sensores (5.2) también envían por aquí (request()): toman el control exclusivo como una palanca.
  *
  * Trazabilidad publicada en bus 'cmd:trace':
  *  requested (solicitado) → accepted (aceptado por API, HTTP 201) → event (evento WSS recibido).
@@ -29,7 +32,7 @@ class CommandService {
 
   constructor() {
     bus.on('ws:message', (m) => {
-      if (m.tipo !== 'movimiento' || m.origen !== CONFIG.ORIGEN) return;
+      if (m.tipo !== 'movimiento' || !ORIGENES.has(m.origen)) return;
       const seq = this.#awaitingEvent.get(m.comando);
       if (seq === undefined) return;
       this.#awaitingEvent.delete(m.comando);
@@ -85,7 +88,26 @@ class CommandService {
     return true;
   }
 
-  async #dispatch(cmd, gen) {
+  /**
+   * Envío para las fuentes externas (gestos y sensores): sus controladores ya filtran, arbitran y
+   * esperan cada respuesta, así que aquí se devuelve la promesa del HTTP. Lanza si se rechaza.
+   * @returns {Promise<{status:number, body:any}>}
+   */
+  request(name, { source, origen }) {
+    name = String(name).toUpperCase();
+    const cmd = catalog.get(name);
+    if (!cmd) return Promise.reject(new Error(`${name} no está en el catálogo`));
+    if (name === STOP) {
+      this.#gen++;
+      this.#pending = null;
+    } else {
+      if (appState.demoRunning) return Promise.reject(new Error('DEMO en curso'));
+      if (this.#owner !== source) return Promise.reject(new Error('Otra fuente de control está en uso'));
+    }
+    return this.#dispatch(cmd, this.#gen, { origen, rethrow: true });
+  }
+
+  async #dispatch(cmd, gen, { origen = CONFIG.ORIGEN, rethrow = false } = {}) {
     const isStop = cmd.nombre === STOP;
     const seq = ++this.#seq;
     if (!isStop) this.#inFlight = true;
@@ -93,13 +115,16 @@ class CommandService {
     bus.emit('cmd:trace', { seq, name: cmd.nombre, phase: 'requested' });
 
     try {
-      await Api.movimiento(cmd.id, CONFIG.ORIGEN);
+      const body = await Api.movimiento(cmd.id, origen);
       // Una respuesta tardía de un movimiento previo a DETENER no vuelve a "activar" la UI.
       if (isStop || gen === this.#gen) bus.emit('cmd:trace', { seq, name: cmd.nombre, phase: 'accepted' });
       else bus.emit('cmd:trace', { seq, name: cmd.nombre, phase: 'superseded' });
+      return { status: 201, body };
     } catch (e) {
       this.#awaitingEvent.delete(cmd.nombre);
       bus.emit('cmd:trace', { seq, name: cmd.nombre, phase: 'error', msg: e.message });
+      if (rethrow) throw e;
+      return null;
     } finally {
       if (!isStop) {
         this.#inFlight = false;

@@ -216,8 +216,107 @@
           <span id="drive-help" class="visually-hidden">Con el foco en la palanca usa las flechas o W A S D. Mientras la mantengas, el movimiento continúa. Al soltar se envía DETENER.</span>
         </div>
 
+        <!-- Fuente «Gestos (cámara)»: práctica 5.1 integrada -->
+        <section class="panel source-panel" id="panel-gestos" aria-labelledby="pg-title" hidden>
+          <div class="panel-head">
+            <h3 class="panel-title" id="pg-title"><i class="bi bi-camera-video" aria-hidden="true"></i> Gestos con la cámara</h3>
+            <span class="tag" id="pg-mode" data-s="idle">Apagado</span>
+          </div>
+          <div class="cv-stage">
+            <video id="pg-video" playsinline muted aria-label="Vista de la cámara (solo local, no se transmite)"></video>
+            <canvas id="pg-canvas" aria-hidden="true"></canvas>
+            <div class="cv-empty" id="pg-empty"><i class="bi bi-camera-video-off" aria-hidden="true"></i><p>El video se procesa solo en este navegador.</p></div>
+            <div class="cv-calib" id="pg-calib" role="dialog" aria-modal="false" aria-labelledby="pg-calib-step" hidden>
+              <strong id="pg-calib-step">Paso 1 de 2</strong>
+              <p id="pg-calib-text">—</p>
+              <div class="src-bar" aria-hidden="true"><span id="pg-calib-bar"></span></div>
+              <button type="button" class="btn-src" id="pg-calib-cancel">Cancelar</button>
+            </div>
+          </div>
+          <div class="src-tools">
+            <button type="button" class="btn-src" id="pg-cam"><i class="bi bi-camera-video" aria-hidden="true"></i><span>Iniciar cámara</span></button>
+            <button type="button" class="btn-src" id="pg-calibrate" disabled><i class="bi bi-bullseye" aria-hidden="true"></i><span>Calibrar</span></button>
+            <div class="src-mode" role="group" aria-label="Modo de envío de gestos">
+              <button type="button" id="pg-local" aria-pressed="true">Local</button>
+              <button type="button" id="pg-arm" aria-pressed="false">Envío real</button>
+            </div>
+          </div>
+          <dl class="src-read" aria-live="polite">
+            <div><dt>Mano izq.</dt><dd id="pg-left">—</dd></div>
+            <div><dt>Mano der.</dt><dd id="pg-right">—</dd></div>
+            <div><dt>Comando</dt><dd id="pg-cmd">—</dd></div>
+            <div><dt>Envío</dt><dd id="pg-http">—</dd></div>
+          </dl>
+          <p class="src-status" id="pg-status" aria-live="polite">Inicia la cámara. Mano izquierda: desplazamiento · mano derecha: brazo, pala y funciones.</p>
+          <details class="src-legend">
+            <summary>Ver gestos</summary>
+            <ul>
+              <li><b>Izquierda abierta</b> inclinada hacia la cámara / atrás → Avanzar / Retroceder</li>
+              <li><b>Izquierda</b> girada como volante → Girar izquierda / derecha</li>
+              <li><b>Derecha</b> ☝️ Subir brazo · ✌️ Bajar brazo · L Abrir pala · 👌 Cerrar pala</li>
+              <li><b>Derecha</b> 👍 Encender · 🤟 o tres dedos Luces · 🤙 Bocina (sostener 0.6 s)</li>
+              <li><b>Ambos puños</b> → Detener inmediato</li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- Fuente «Teléfono (sensores)»: práctica 5.2 integrada -->
+        <section class="panel source-panel" id="panel-telefono" aria-labelledby="pt-title" hidden>
+          <div class="panel-head">
+            <h3 class="panel-title" id="pt-title"><i class="bi bi-phone" aria-hidden="true"></i> Sensores del teléfono</h3>
+            <span class="tag" id="pt-mode" data-s="idle">Apagado</span>
+          </div>
+          <div class="tel-row">
+            <div class="tel-wrap" aria-hidden="true"><div class="tel-phone" id="pt-phone"><span></span></div></div>
+            <dl class="src-read" aria-live="polite">
+              <div><dt>beta</dt><dd id="pt-beta">—</dd></div>
+              <div><dt>gamma</dt><dd id="pt-gamma">—</dd></div>
+              <div><dt>alpha</dt><dd id="pt-alpha">—</dd></div>
+              <div><dt>a vertical</dt><dd id="pt-av">—</dd></div>
+              <div><dt>Gesto</dt><dd id="pt-gesture">—</dd></div>
+              <div><dt>Comando</dt><dd id="pt-cmd">—</dd></div>
+              <div class="src-wide"><dt>Envío</dt><dd id="pt-http">—</dd></div>
+            </dl>
+          </div>
+          <div class="src-tools">
+            <button type="button" class="btn-src" id="pt-sensors"><i class="bi bi-phone-vibrate" aria-hidden="true"></i><span>Activar sensores</span></button>
+            <button type="button" class="btn-src" id="pt-calibrate" disabled><i class="bi bi-bullseye" aria-hidden="true"></i><span>Calibrar</span></button>
+            <div class="src-mode" role="group" aria-label="Modo de envío de sensores">
+              <button type="button" id="pt-local" aria-pressed="true">Local</button>
+              <button type="button" id="pt-arm" aria-pressed="false">Envío real</button>
+            </div>
+          </div>
+          <button type="button" class="btn-hold" id="pt-hold" aria-pressed="false" title="En envío real solo hay movimiento mientras lo mantienes presionado (o la tecla M)">
+            <i class="bi bi-hand-index-thumb" aria-hidden="true"></i><span>Mantener para mover</span>
+          </button>
+          <div class="tel-touch" role="group" aria-label="Mecanismos (botones táctiles)">
+            <button type="button" data-hold="ABRIR_PALA" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i><span>Abrir pala</span></button>
+            <button type="button" data-hold="CERRAR_PALA" aria-pressed="false"><i class="bi bi-arrows-angle-contract" aria-hidden="true"></i><span>Cerrar pala</span></button>
+            <button type="button" data-tap="ENCENDER"><i class="bi bi-power" aria-hidden="true"></i><span>Encender</span></button>
+            <button type="button" data-tap="LUCES"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><span>Luces</span></button>
+            <button type="button" data-tap="BOCINA"><i class="bi bi-megaphone-fill" aria-hidden="true"></i><span>Bocina</span></button>
+          </div>
+          <p class="src-status" id="pt-status" aria-live="polite">Abre CONTROL en el teléfono, activa los sensores y calibra.</p>
+          <details class="src-legend">
+            <summary>Ver gestos</summary>
+            <ul>
+              <li><b>Inclinar</b> adelante / atrás → Avanzar / Retroceder</li>
+              <li><b>Inclinar</b> a los lados → Girar izquierda / derecha (orugas)</li>
+              <li><b>Sacudida</b> arriba / abajo → Subir / Bajar brazo (pulso de 0.5 s)</li>
+              <li><b>Rotar</b> sobre el eje vertical → giro de cabina: no existe en el catálogo, deshabilitado</li>
+              <li>Posición neutral, dos ejes a la vez o datos inválidos → Detener</li>
+            </ul>
+          </details>
+        </section>
+
         <!-- Centro: estado de unidad, DETENER, funciones y DEMO -->
         <div class="center-cell">
+          <!-- Fuente de control: exclusiva; cambiarla envía DETENER -->
+          <div class="source-bar" role="radiogroup" aria-label="Fuente de control">
+            <button type="button" class="source-btn" role="radio" data-source="palancas" aria-checked="true"><i class="bi bi-joystick" aria-hidden="true"></i><span>Palancas</span></button>
+            <button type="button" class="source-btn" role="radio" data-source="gestos" aria-checked="false"><i class="bi bi-hand-index" aria-hidden="true"></i><span>Gestos</span></button>
+            <button type="button" class="source-btn" role="radio" data-source="telefono" aria-checked="false"><i class="bi bi-phone" aria-hidden="true"></i><span>Teléfono</span></button>
+          </div>
           <!-- Selector de carrito: Admin ve todo el inventario; Usuario solo sus unidades (si tiene más de una) -->
           <div class="unit-switch" id="unit-switch" hidden>
             <label for="control-unit"><i class="bi bi-truck-front" aria-hidden="true"></i><span>Carrito</span></label>

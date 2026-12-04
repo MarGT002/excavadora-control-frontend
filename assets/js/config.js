@@ -76,7 +76,13 @@ export const CONFIG = Object.freeze({
     BUILTIN_DEMO: 'DEMO'
   }),
 
-  ORIGEN: 'WEB_CONTROL',          // campo "origen" del POST de movimiento (máx. 30 caracteres)
+  ORIGEN: 'WEB_CONTROL',
+  // Fuentes de control intercambiables (exclusivas): al cambiar de fuente se envía DETENER
+  FUENTES: Object.freeze({
+    palancas: Object.freeze({ nombre: 'Palancas', origen: 'WEB_CONTROL' }),
+    gestos: Object.freeze({ nombre: 'Gestos (cámara)', origen: 'WEB_VISION' }),
+    telefono: Object.freeze({ nombre: 'Teléfono (sensores)', origen: 'WEB_SENSORES' })
+  }),          // campo "origen" del POST de movimiento (máx. 30 caracteres)
   // Palanca sostenida: reenvía la dirección activa cada N ms (el ESP8266 mantiene cada orden ~1000 ms),
   // así el movimiento es continuo hasta soltar o cambiar de dirección, como un control de consola.
   HOLD_REPEAT_MS: 600,

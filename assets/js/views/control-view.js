@@ -280,7 +280,7 @@ export class ControlView {
     btn.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!btn.disabled) fix(); });
   }
 
-  /** DETENER: prioridad absoluta. Suelta palancas, cancela la DEMO (si corre) y envía DETENER. */
+  /** DETENER: prioridad absoluta. Suelta palancas, cancela la DEMO (si corre), envía DETENER y desarma gestos/sensores. */
   stopAll() {
     this.releaseAll();
     const btn = $('btn-stop');
@@ -288,6 +288,7 @@ export class ControlView {
     setTimeout(() => btn.classList.remove('is-firing'), 400);
     if (appState.demoRunning) demos.cancel();       // en paralelo: no retrasa el DETENER
     commands.send(C.STOP, { source: 'stop' });
+    bus.emit('control:stop');                       // gestos / sensores: se detienen y se desarman
   }
 
   #renderToggles(s) {
