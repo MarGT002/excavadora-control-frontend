@@ -5,8 +5,8 @@ import { bus } from './store.js';
 const KEY = 'excavadora.sesion';
 
 /**
- * Sesión del navegador. El token es opaco y lo emite el backend; se guarda en sessionStorage
- * (se borra al cerrar la pestaña y no se comparte con otras). El ROL que se muestra aquí solo decide
+ * Sesión del navegador. El token es opaco y lo emite el backend; se guarda en localStorage para que valga en
+ * todas las páginas del sitio (CONTROL, /cv/ y /sensores/) y en otras pestañas. Cerrar sesión la cierra en todas. El ROL que se muestra aquí solo decide
  * qué menús pintar: los permisos reales los valida FastAPI en cada petición y en el WSS.
  */
 class Session {
@@ -21,7 +21,10 @@ class Session {
   /** Recupera la sesión de esta pestaña y la valida con el servidor. */
   async restore() {
     let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch { /* sin almacenamiento */ }
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || 'null');   // sessionStorage: versión anterior
+      sessionStorage.removeItem(KEY);
+    } catch { /* sin almacenamiento */ }
     if (!saved?.token) return false;
     this.#set(saved.token, null);
     try {
@@ -63,15 +66,20 @@ class Session {
     this.token = token;
     this.user = user;
     setAuthToken(token);
-    try { sessionStorage.setItem(KEY, JSON.stringify({ token })); } catch { /* sin almacenamiento */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ token })); } catch { /* sin almacenamiento */ }
   }
 
   #clear() {
     this.token = null;
     this.user = null;
     setAuthToken(null);
-    try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('excavadora.unidad'); } catch { /* sin almacenamiento */ }
+    try { localStorage.removeItem(KEY); localStorage.removeItem('excavadora.unidad'); } catch { /* sin almacenamiento */ }
   }
 }
 
 export const session = new Session();
+
+// Se cerró la sesión en otra pestaña o página del sitio (/cv/, /sensores/): cerrarla aquí también
+window.addEventListener('storage', (e) => {
+  if (e.key === KEY && !e.newValue && session.token) session.logout({ remote: false });
+});

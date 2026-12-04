@@ -22,7 +22,7 @@ class VehicleContext {
     else if (session.isUser) this.list = await Api.misVehiculos();
     else this.list = [];
     let pref = null;
-    try { pref = Number(sessionStorage.getItem(KEY)); } catch { /* sin almacenamiento */ }
+    try { pref = Number(localStorage.getItem(KEY)); } catch { /* sin almacenamiento */ }
     const pick = this.list.find((u) => u.id === pref) ?? this.list.find((u) => u.estado !== 'VENDIDO' && u.activo) ?? this.list[0] ?? null;
     this.select(pick?.id ?? null, { force: true });
     bus.emit('vehicles:list', this.list);
@@ -51,7 +51,7 @@ class VehicleContext {
     this.current = next;
     active.vehicleId = next?.id ?? null;
     appState.vehicleName = next?.nombre ?? '';
-    try { if (next) sessionStorage.setItem(KEY, String(next.id)); } catch { /* sin almacenamiento */ }
+    try { if (next) localStorage.setItem(KEY, String(next.id)); } catch { /* sin almacenamiento */ }
     bus.emit('vehicle:changed', next);
   }
 

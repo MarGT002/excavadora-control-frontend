@@ -186,7 +186,9 @@ Todo el proyecto queda en el mismo dominio que la API, sin tocar CORS:
 En la EC2: `git clone https://github.com/MarGT002/excavadora-control-frontend.git ~/excavadora-control-frontend` (solo la primera vez) y después
 `bash ~/excavadora-control-frontend/deploy/publicar-sitio.sh`. El script descarga o actualiza los tres repositorios, copia solo `index.html` y `assets/`,
 respalda el Caddyfile en `Caddyfile.antes-sitio`, **agrega** únicamente los bloques que falten, valida antes de aplicar y comprueba las rutas.
-Para actualizar después de un cambio se ejecuta el mismo comando. El botón de cuadrícula de la barra superior abre Visión y Sensores.
+Para actualizar después de un cambio se ejecuta el mismo comando.
+
+**Una sola sesión para todo el sitio:** el token se guarda en `localStorage`, así que el inicio de sesión de CONTROL vale en `/cv/` y `/sensores/` (y en otras pestañas). Si se abre una de esas páginas sin sesión, manda aquí con `?volver=` y, al entrar, regresa. Cerrar sesión en cualquiera la cierra en todas. Los roles los sigue validando el backend en cada petición y en el WSS. El botón de cuadrícula de la barra superior abre Visión y Sensores.
 
 ## Pruebas funcionales (verificación WSS independiente)
 

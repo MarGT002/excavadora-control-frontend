@@ -51,7 +51,15 @@ function setAdminLabel() {
 }
 narrow.addEventListener('change', setAdminLabel);
 
+/** ?volver=/sensores/ o /cv/: después de iniciar sesión se regresa a esa página del sitio. */
+const VOLVER = (() => {
+  const v = new URLSearchParams(location.search).get('volver');
+  return v && /^\/(cv|sensores)\/$/.test(v) ? v : null;
+})();
+const APP_NAMES = { '/cv/': 'Visión por gestos', '/sensores/': 'Sensores del teléfono' };
+
 async function onSession(user) {
+  if (user && VOLVER && user.tipo !== 'INVITADO') { location.replace(VOLVER); return; }   // el invitado primero reserva aquí
   $('user-menu').hidden = !user;
   setAdminLabel();
   if (!user) {
@@ -153,5 +161,6 @@ connectivity.start();
 (async () => {
   const restored = await session.restore();
   initRouter();
+  if (VOLVER && !restored) toast(`Inicia sesión para abrir ${APP_NAMES[VOLVER]}`, 'info', 6000);
   if (restored) bus.emit('session:changed', session.user);
 })();
