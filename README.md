@@ -132,7 +132,7 @@ Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono**. Solo una 
 |---|---|---|
 | Palancas | Palancas en pantalla, teclado o control físico | `WEB_CONTROL` |
 | Gestos (cámara) | Mano izquierda: inclinar hacia la cámara/atrás = avanzar/retroceder, girar como volante = girar. Mano derecha: ☝️ subir brazo, ✌️ bajar brazo, L abrir pala, 👌 cerrar pala, 👍 encender, 🤟 luces, 🤙 bocina. Ambos puños = DETENER. | `WEB_VISION` |
-| Teléfono (sensores) | Abrir CONTROL en el teléfono. Inclinar adelante/atrás = avanzar/retroceder, a los lados = girar; sacudida arriba/abajo = subir/bajar brazo (pulso 0.5 s); botones para la pala y funciones. En envío real solo hay movimiento mientras se mantiene **Mantener para mover** (o la tecla `M`). | `WEB_SENSORES` |
+| Teléfono (sensores) | Abrir CONTROL en el teléfono. Inclinar adelante/atrás = avanzar/retroceder, a los lados = girar; sacudida arriba/abajo = subir/bajar brazo (pulso 0.5 s); rotar el teléfono a la izquierda/derecha = girar la cabina (códigos 7 y 8); botones para Encender, Luces y Bocina. En envío real solo hay movimiento mientras se mantiene **Mantener para mover** (o la tecla `M`). | `WEB_SENSORES` |
 
 Los motores y controladores son los mismos archivos de las prácticas (sin DOM ni red); en CONTROL solo cambia su configuración (`REPEAT_MS: 600`, porque el ESP8266 mantiene cada orden ~1 s) y el adaptador de envío, que pasa por el `CommandService`: no se duplican rutas, catálogo ni la trazabilidad WSS. Las calibraciones usan las mismas claves de `localStorage` que las aplicaciones independientes.
 

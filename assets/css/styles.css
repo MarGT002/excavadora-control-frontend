@@ -796,12 +796,11 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
   font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase;
 }
 .btn-hold[aria-pressed="true"] { border-style: solid; border-color: var(--ok); background: #15803d; color: #fff; }
-.tel-touch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.tel-touch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .tel-touch button {
-  grid-column: span 2; display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 4px 2px; border-radius: 10px; cursor: pointer;
+  display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 4px 2px; border-radius: 10px; cursor: pointer;
   border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: .72rem; font-weight: 600; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.tel-touch button[data-hold] { grid-column: span 3; }
 .tel-touch button .bi { font-size: 1.05rem; color: var(--primary); }
 .tel-touch button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .tel-touch button:disabled { opacity: .4; cursor: not-allowed; }

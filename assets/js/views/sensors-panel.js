@@ -17,7 +17,7 @@ export const SOURCE = 'telefono';
 
 const GESTURE_TXT = {
   INCLINAR_ADELANTE: 'Adelante', INCLINAR_ATRAS: 'Atrás', INCLINAR_IZQUIERDA: 'Izquierda', INCLINAR_DERECHA: 'Derecha',
-  ROTAR_IZQUIERDA: 'Rotado izq.', ROTAR_DERECHA: 'Rotado der.', NEUTRO: 'Neutral', CONFLICTO: 'Conflicto',
+  ROTAR_IZQUIERDA: 'Cabina izq.', ROTAR_DERECHA: 'Cabina der.', NEUTRO: 'Neutral', CONFLICTO: 'Conflicto',
   INVALIDO: 'Datos inválidos', SIN_CALIBRAR: 'Sin calibrar', SIN_DATOS: 'Sin datos'
 };
 const fmt = (v, d = 0, u = '°') => (typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(d)}${u}` : '—');
