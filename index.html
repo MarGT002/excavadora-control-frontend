@@ -95,6 +95,20 @@
             <button type="button" class="user-logout" id="btn-logout" role="menuitem"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
           </div>
         </div>
+        <!-- Accesos a las aplicaciones de las prácticas 5.1 y 5.2 (mismo sitio) -->
+        <div class="apps-menu" id="apps-menu">
+          <button type="button" class="theme-btn" id="apps-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="apps-pop" title="Otras aplicaciones: Visión y Sensores">
+            <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i><span class="visually-hidden">Otras aplicaciones</span>
+          </button>
+          <nav class="apps-pop" id="apps-pop" aria-label="Otras aplicaciones" hidden>
+            <a class="apps-link" href="https://appt1.deguel.site/cv/" role="menuitem">
+              <i class="bi bi-camera-video" aria-hidden="true"></i><span><b>Visión por gestos</b><small>Práctica 5.1 · cámara y manos</small></span>
+            </a>
+            <a class="apps-link" href="https://appt1.deguel.site/sensores/" role="menuitem">
+              <i class="bi bi-phone" aria-hidden="true"></i><span><b>Sensores del teléfono</b><small>Práctica 5.2 · inclinar y sacudir</small></span>
+            </a>
+          </nav>
+        </div>
         <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Activar modo claro" title="Cambiar a modo claro">
           <i class="bi bi-sun-fill" aria-hidden="true"></i>
         </button>
@@ -247,13 +261,13 @@
             <div><dt>Comando</dt><dd id="pg-cmd">—</dd></div>
             <div><dt>Envío</dt><dd id="pg-http">—</dd></div>
           </dl>
-          <p class="src-status" id="pg-status" aria-live="polite">Inicia la cámara. Mano izquierda: desplazamiento · mano derecha: brazo, pala y funciones.</p>
+          <p class="src-status" id="pg-status" aria-live="polite">Inicia la cámara. Mano izquierda: desplazamiento · mano derecha: brazo, cabina y funciones.</p>
           <details class="src-legend">
             <summary>Ver gestos</summary>
             <ul>
               <li><b>Izquierda abierta</b> inclinada hacia la cámara / atrás → Avanzar / Retroceder</li>
               <li><b>Izquierda</b> girada como volante → Girar izquierda / derecha</li>
-              <li><b>Derecha</b> ☝️ Subir brazo · ✌️ Bajar brazo · L Abrir pala · 👌 Cerrar pala</li>
+              <li><b>Derecha</b> ☝️ Subir brazo · ✌️ Bajar brazo · L Cabina izquierda · 👌 Cabina derecha</li>
               <li><b>Derecha</b> 👍 Encender · 🤟 o tres dedos Luces · 🤙 Bocina (sostener 0.6 s)</li>
               <li><b>Ambos puños</b> → Detener inmediato</li>
             </ul>
@@ -380,20 +394,20 @@
           </div>
         </div>
 
-        <!-- Palanca derecha: brazo y pala -->
+        <!-- Palanca derecha: brazo y cabina -->
         <div class="stick-cell stick-cell--arm">
-          <span class="stick-title"><i class="bi bi-bucket-fill" aria-hidden="true"></i> Brazo · Pala</span>
+          <span class="stick-title"><i class="bi bi-bucket-fill" aria-hidden="true"></i> Brazo · Cabina</span>
           <div class="stick stick--arm" id="stick-arm" tabindex="0" role="application"
                aria-roledescription="palanca" aria-describedby="arm-help"
-               aria-label="Palanca de brazo y pala: subir o bajar brazo, abrir o cerrar pala">
+               aria-label="Palanca de brazo y cabina: subir o bajar brazo, girar la cabina a la izquierda o a la derecha">
             <span class="stick-mark stick-mark--up" title="Subir brazo"><i class="bi bi-chevron-double-up" aria-hidden="true"></i></span>
             <span class="stick-mark stick-mark--down" title="Bajar brazo"><i class="bi bi-chevron-double-down" aria-hidden="true"></i></span>
-            <span class="stick-mark stick-mark--left" title="Abrir pala"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i></span>
-            <span class="stick-mark stick-mark--right" title="Cerrar pala"><i class="bi bi-arrows-angle-contract" aria-hidden="true"></i></span>
+            <span class="stick-mark stick-mark--left" title="Girar cabina a la izquierda"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span>
+            <span class="stick-mark stick-mark--right" title="Girar cabina a la derecha"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></span>
             <span class="stick-knob" aria-hidden="true"></span>
           </div>
           <span class="stick-status" id="arm-status">Neutral</span>
-          <span id="arm-help" class="visually-hidden">Con el foco en la palanca usa las flechas o I J K L. Arriba sube el brazo, abajo lo baja, izquierda abre la pala, derecha la cierra. Mientras la mantengas, el movimiento continúa. Al soltar se envía DETENER.</span>
+          <span id="arm-help" class="visually-hidden">Con el foco en la palanca usa las flechas o I J K L. Arriba sube el brazo, abajo lo baja, izquierda gira la cabina a la izquierda, derecha la gira a la derecha. Mientras la mantengas, el movimiento continúa. Al soltar se envía DETENER.</span>
         </div>
       </div>
 

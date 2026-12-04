@@ -53,7 +53,7 @@ export class SensorsPanel {
     hold.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('blur', () => this.#setHold(false));
 
-    // Mecanismos restantes: pala (mantener) y funciones (un toque)
+    // Mecanismos restantes: funciones (un toque); TOUCH_HOLD queda disponible si se necesita
     document.querySelectorAll('#panel-telefono [data-hold]').forEach((b) => {
       const name = b.dataset.hold;
       const up = () => { if (b.getAttribute('aria-pressed') !== 'true') return; b.setAttribute('aria-pressed', 'false'); this.#controller.touchHold(name, false); };

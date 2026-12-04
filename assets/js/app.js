@@ -118,6 +118,18 @@ async function loadCatalog(id, attempt = 1) {
   }
 }
 
+// ---------------------------------------------------------------- menú de aplicaciones (Visión 5.1 · Sensores 5.2)
+const appsPop = $('apps-pop');
+const appsBtn = $('apps-btn');
+appsBtn.addEventListener('click', () => {
+  appsPop.hidden = !appsPop.hidden;
+  appsBtn.setAttribute('aria-expanded', String(!appsPop.hidden));
+});
+document.addEventListener('click', (e) => {
+  if (!appsPop.hidden && !e.target.closest('#apps-menu')) { appsPop.hidden = true; appsBtn.setAttribute('aria-expanded', 'false'); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !appsPop.hidden) { appsPop.hidden = true; appsBtn.focus(); } });
+
 // ---------------------------------------------------------------- menú de usuario
 const pop = $('user-pop');
 $('user-btn').addEventListener('click', () => {

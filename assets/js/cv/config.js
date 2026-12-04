@@ -68,8 +68,8 @@ export const CONFIG = Object.freeze({
     IZQ_INCLINA_DER: 'GIRAR_DERECHA',
     DER_INDICE: 'SUBIR_BRAZO',
     DER_V: 'BAJAR_BRAZO',
-    DER_L: 'ABRIR_PALA',
-    DER_PINZA: 'CERRAR_PALA',
+    DER_L: 'ABRIR_PALA',          // código 7: gira la cabina a la izquierda (firmware Q)
+    DER_PINZA: 'CERRAR_PALA',     // código 8: gira la cabina a la derecha (firmware E)
     DER_PULGAR_ARRIBA: 'ENCENDER',
     DER_TRES: 'LUCES',
     DER_SHAKA: 'BOCINA',

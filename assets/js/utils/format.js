@@ -3,14 +3,14 @@ import { CONFIG } from '../config.js';
 /** Nombres legibles para los comandos del catálogo (la clave real sigue siendo el nombre de la API). */
 const LABELS = {
   AVANZAR: 'Avanzar', RETROCEDER: 'Retroceder', GIRAR_IZQUIERDA: 'Girar izquierda', GIRAR_DERECHA: 'Girar derecha',
-  SUBIR_BRAZO: 'Subir brazo', BAJAR_BRAZO: 'Bajar brazo', ABRIR_PALA: 'Abrir pala', CERRAR_PALA: 'Cerrar pala',
+  SUBIR_BRAZO: 'Subir brazo', BAJAR_BRAZO: 'Bajar brazo', ABRIR_PALA: 'Cabina izquierda', CERRAR_PALA: 'Cabina derecha',
   DETENER: 'Detener', ENCENDER: 'Encender / apagar', LUCES: 'Luces', BOCINA: 'Bocina', DEMO: 'Demo integrada'
 };
 
 const ICONS = {
   AVANZAR: 'bi-arrow-up', RETROCEDER: 'bi-arrow-down', GIRAR_IZQUIERDA: 'bi-arrow-left', GIRAR_DERECHA: 'bi-arrow-right',
-  SUBIR_BRAZO: 'bi-chevron-double-up', BAJAR_BRAZO: 'bi-chevron-double-down', ABRIR_PALA: 'bi-arrows-angle-expand',
-  CERRAR_PALA: 'bi-arrows-angle-contract', DETENER: 'bi-octagon-fill', ENCENDER: 'bi-power', LUCES: 'bi-lightbulb-fill',
+  SUBIR_BRAZO: 'bi-chevron-double-up', BAJAR_BRAZO: 'bi-chevron-double-down', ABRIR_PALA: 'bi-arrow-counterclockwise',
+  CERRAR_PALA: 'bi-arrow-clockwise', DETENER: 'bi-octagon-fill', ENCENDER: 'bi-power', LUCES: 'bi-lightbulb-fill',
   BOCINA: 'bi-megaphone-fill', DEMO: 'bi-stars'
 };
 

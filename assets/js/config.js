@@ -67,8 +67,10 @@ export const CONFIG = Object.freeze({
     RIGHT: 'GIRAR_DERECHA',
     ARM_UP: 'SUBIR_BRAZO',
     ARM_DOWN: 'BAJAR_BRAZO',
-    BUCKET_OPEN: 'ABRIR_PALA',
-    BUCKET_CLOSE: 'CERRAR_PALA',
+    // Códigos 7 y 8: en el catálogo se llaman ABRIR_PALA / CERRAR_PALA, pero el firmware del ESP8266
+    // los conecta a la ROTACIÓN DE LA CABINA (teclas Q / E del control remoto)
+    BUCKET_OPEN: 'ABRIR_PALA',     // girar cabina a la izquierda
+    BUCKET_CLOSE: 'CERRAR_PALA',   // girar cabina a la derecha
     STOP: 'DETENER',
     POWER: 'ENCENDER',
     LIGHTS: 'LUCES',

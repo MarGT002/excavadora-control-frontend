@@ -266,3 +266,16 @@ code, .secret { font-family: var(--font-mono); font-size: .84rem; background: va
   .auth-tabs { margin: 12px 14px 2px; }
   .guest-link { width: calc(100% - 28px); margin: 8px 14px 14px; }
 }
+
+/* ---------- Menú de aplicaciones (Visión 5.1 · Sensores 5.2) ---------- */
+.apps-menu { position: relative; }
+.apps-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: min(280px, calc(100vw - 24px)); padding: 6px;
+  display: grid; gap: 4px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow);
+}
+.apps-pop[hidden] { display: none; }
+.apps-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.apps-link:hover, .apps-link:focus-visible { background: var(--panel-2); }
+.apps-link .bi { font-size: 1.25rem; color: var(--accent); }
+.apps-link span { display: grid; line-height: 1.2; }
+.apps-link small { color: var(--muted); font-size: .74rem; }

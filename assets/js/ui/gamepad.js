@@ -7,7 +7,7 @@ import { bus } from '../core/store.js';
  * En modo XInput/«Xbox» el GameSir usa la asignación estándar (mapping === 'standard').
  *
  *   Stick izquierdo / Cruceta  → Orugas (AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA)
- *   Stick derecho              → Brazo (arriba/abajo) · Pala (izquierda abre / derecha cierra)
+ *   Stick derecho              → Brazo (arriba/abajo) · Cabina (izquierda / derecha)
  *   B / Círculo · Start        → DETENER         A / Cruz      → LUCES
  *   X / Cuadrado               → ENCENDER        Y / Triángulo → BOCINA
  *

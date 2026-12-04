@@ -28,7 +28,7 @@ El token de sesión vive en `sessionStorage` (se borra al cerrar la pestaña) y 
 **Unidad activa.** Al cambiar de unidad se cierra la suscripción WSS anterior, se recargan comandos y demos, y Monitoreo se reinicia (sin mezclar datos de otra unidad).
 
 **Control físico (GameSir / Xbox / PlayStation).** Conéctalo por USB o Bluetooth a la computadora o al celular y pulsa un botón:
-stick izquierdo/cruceta = orugas · stick derecho = brazo y pala · **B = DETENER** · A = luces · X = encender · Y = bocina.
+stick izquierdo/cruceta = orugas · stick derecho = brazo y cabina · **B = DETENER** · A = luces · X = encender · Y = bocina.
 Sigue las mismas reglas que las palancas en pantalla (envío continuo mientras se sostiene, DETENER al soltar). En el GameSir usa el modo XInput/Xbox.
 
 **Vehículo físico en línea.** El chip «Vehículo físico» refleja la conexión real del ESP8266 por su canal autenticado (no la del navegador).
@@ -103,13 +103,15 @@ assets/
 | Control | Acción |
 |---|---|
 | Palanca izquierda (Orugas) | ↑ AVANZAR · ↓ RETROCEDER · ← GIRAR_IZQUIERDA · → GIRAR_DERECHA |
-| Palanca derecha (Brazo · Pala) | ↑ SUBIR_BRAZO · ↓ BAJAR_BRAZO · ← ABRIR_PALA · → CERRAR_PALA |
+| Palanca derecha (Brazo · Cabina) | ↑ SUBIR_BRAZO · ↓ BAJAR_BRAZO · ← ABRIR_PALA (gira la cabina a la izquierda) · → CERRAR_PALA (gira la cabina a la derecha) |
 | Sostener una palanca | El comando se reenvía cada 600 ms (`HOLD_REPEAT_MS`): movimiento continuo, como un control de consola |
 | Soltar cualquier palanca | DETENER |
 | Botones | ENCENDER · LUCES · BOCINA (con estado ON/OFF visible) · DEMO (demo integrada del juguete) |
 | Botón ☀/☾ | Modo claro / oscuro (se recuerda en el navegador) |
 | DETENER (o `Esc` / `Espacio`) | Prioridad absoluta: cancela la DEMO si corre y envía DETENER |
 | Teclado | Foco en palanca: flechas o WASD (orugas) / IJKL (brazo) |
+
+**Códigos 7 y 8:** en el catálogo se llaman `ABRIR_PALA` y `CERRAR_PALA`, pero el firmware del ESP8266 los conecta a la rotación de la cabina (teclas Q y E del control remoto). La interfaz los muestra como «Cabina izquierda» y «Cabina derecha»; los nombres y códigos del catálogo no cambian.
 
 Reglas: un POST al **cambiar** de dirección (nunca por píxel) y reenvíos controlados mientras se sostiene (sin acumularse si hay uno en vuelo); un solo movimiento en vuelo; con una palanca en uso la otra y los botones se bloquean; durante una DEMO solo se admite DETENER/Cancelar; respuestas tardías anteriores a un DETENER se ignoran y DETENER se reafirma.
 
@@ -131,7 +133,7 @@ Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono**. Solo una 
 | Fuente | Cómo se usa | `origen` del movimiento |
 |---|---|---|
 | Palancas | Palancas en pantalla, teclado o control físico | `WEB_CONTROL` |
-| Gestos (cámara) | Mano izquierda: inclinar hacia la cámara/atrás = avanzar/retroceder, girar como volante = girar. Mano derecha: ☝️ subir brazo, ✌️ bajar brazo, L abrir pala, 👌 cerrar pala, 👍 encender, 🤟 luces, 🤙 bocina. Ambos puños = DETENER. | `WEB_VISION` |
+| Gestos (cámara) | Mano izquierda: inclinar hacia la cámara/atrás = avanzar/retroceder, girar como volante = girar. Mano derecha: ☝️ subir brazo, ✌️ bajar brazo, L cabina izquierda, 👌 cabina derecha, 👍 encender, 🤟 luces, 🤙 bocina. Ambos puños = DETENER. | `WEB_VISION` |
 | Teléfono (sensores) | Abrir CONTROL en el teléfono. Inclinar adelante/atrás = avanzar/retroceder, a los lados = girar; sacudida arriba/abajo = subir/bajar brazo (pulso 0.5 s); rotar el teléfono a la izquierda/derecha = girar la cabina (códigos 7 y 8); botones para Encender, Luces y Bocina. En envío real solo hay movimiento mientras se mantiene **Mantener para mover** (o la tecla `M`). | `WEB_SENSORES` |
 
 Los motores y controladores son los mismos archivos de las prácticas (sin DOM ni red); en CONTROL solo cambia su configuración (`REPEAT_MS: 600`, porque el ESP8266 mantiene cada orden ~1 s) y el adaptador de envío, que pasa por el `CommandService`: no se duplican rutas, catálogo ni la trazabilidad WSS. Las calibraciones usan las mismas claves de `localStorage` que las aplicaciones independientes.
@@ -170,6 +172,21 @@ python -m http.server 5500
 1. `git push` a la rama `main`.
 2. GitHub → *Settings* → *Pages* → *Deploy from a branch* → `main` / `(root)`.
 3. Abrir `https://margt002.github.io/excavadora-control-frontend/`. Todas las rutas son relativas (`./assets/...`).
+
+## Publicar en el sitio propio (EC2 + Caddy)
+
+Todo el proyecto queda en el mismo dominio que la API, sin tocar CORS:
+
+| Ruta | Aplicación |
+|---|---|
+| `https://appt1.deguel.site/control/` | CONTROL · MONITOREO · ADMINISTRACIÓN (`/` redirige aquí) |
+| `https://appt1.deguel.site/cv/` | Práctica 5.1 · visión por gestos |
+| `https://appt1.deguel.site/sensores/` | Práctica 5.2 · sensores del teléfono |
+
+En la EC2: `git clone https://github.com/MarGT002/excavadora-control-frontend.git ~/excavadora-control-frontend` (solo la primera vez) y después
+`bash ~/excavadora-control-frontend/deploy/publicar-sitio.sh`. El script descarga o actualiza los tres repositorios, copia solo `index.html` y `assets/`,
+respalda el Caddyfile en `Caddyfile.antes-sitio`, **agrega** únicamente los bloques que falten, valida antes de aplicar y comprueba las rutas.
+Para actualizar después de un cambio se ejecuta el mismo comando. El botón de cuadrícula de la barra superior abre Visión y Sensores.
 
 ## Pruebas funcionales (verificación WSS independiente)
 
