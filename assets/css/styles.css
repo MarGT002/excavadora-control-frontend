@@ -814,3 +814,33 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
   .tel-touch button { min-height: 42px; }
   .src-legend { display: none; }
 }
+
+/* =========================================================
+   MONITOREO · Gemelo 3D (último movimiento + modelo a la izquierda, historial a la derecha)
+   ========================================================= */
+.view--monitor { grid-template-rows: auto minmax(150px, .9fr) minmax(0, 1.1fr); grid-template-areas: "last" "twin" "hist"; }
+.view--monitor .last-move { grid-area: last; }
+.view--monitor .twin { grid-area: twin; }
+.view--monitor .history { grid-area: hist; }
+.twin { display: flex; flex-direction: column; min-height: 0; }
+.twin-scene { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); touch-action: none; }
+.twin-scene canvas { position: absolute; inset: 0; display: block; cursor: grab; }
+.twin-fallback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 12px; text-align: center; color: var(--muted); font-size: .84rem; }
+.twin-fallback[hidden] { display: none; }
+.twin-foot { margin: 6px 2px 0; font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twin-foot span { color: var(--text); font-weight: 600; }
+.twin .tag[data-s="live"] { --c: var(--ok); --s: var(--ok-soft); }
+@media (orientation: landscape), (min-width: 1000px) {
+  .view--monitor { grid-template-columns: minmax(280px, 4fr) 7fr; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "last hist" "twin hist"; align-items: stretch; }
+  .view--monitor .last-move { align-self: start; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .twin-foot { display: none; }
+}
+.mon-switch { display: none; }
+@media (max-width: 575.98px) and (orientation: portrait) {
+  .mon-switch { display: inline-grid; }
+  .view--monitor { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "last" "pane"; }
+  .view--monitor .twin, .view--monitor .history { grid-area: pane; }
+  .view--monitor[data-pane="hist"] .twin, .view--monitor[data-pane="twin"] .history { display: none; }
+}

@@ -3,9 +3,11 @@
 #   /control/   CONTROL · MONITOREO · ADMINISTRACIÓN (con las fuentes Palancas, Gestos y Teléfono)
 #   /cv/        Práctica 5.1 · visión por gestos
 #   /sensores/  Práctica 5.2 · sensores del teléfono
+#   /3d/        Gemelo digital 3D (three.js)
+#   (/voz/ y /voice/ de la práctica 5.3 se publican con ~/practica-5-3-ia-iot/deploy/publicar-voz.sh)
 #   /           redirige a /control/  (la API, /docs, /health y /ws siguen igual)
 #
-#  - Descarga o actualiza los tres repositorios de GitHub en tu carpeta personal.
+#  - Descarga o actualiza los repositorios de GitHub en tu carpeta personal.
 #  - Copia SOLO index.html y assets/ de cada uno a /var/www/<carpeta>.
 #  - Respalda el Caddyfile y AGREGA solo los bloques que falten (no borra ni cambia tus líneas).
 #  - Valida la configuración nueva ANTES de aplicarla; si no es válida, no cambia nada.
@@ -22,7 +24,7 @@ paso() { printf '\n\033[1;35m==> %s\033[0m\n' "$1"; }
 falla() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$1"; exit 1; }
 
 # repositorio:carpeta-publica
-APPS="excavadora-control-frontend:control practica-5-1-cv-iot:cv practica-5-2-sensores-iot:sensores"
+APPS="excavadora-control-frontend:control practica-5-1-cv-iot:cv practica-5-2-sensores-iot:sensores practica-5-4-3d-iot:3d"
 
 paso "1/5 Descargando o actualizando los repositorios"
 for par in $APPS; do
@@ -86,6 +88,21 @@ SENSORES = """
 	}
 	# ---- fin del bloque agregado ----
 """
+TRES_D = """
+	# ---- Gemelo digital 3D en /3d/ (agregado) ----
+	redir /3d /3d/ 308
+	handle_path /3d/* {
+		root * /var/www/3d
+		file_server
+		header {
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Referrer-Policy "no-referrer"
+			X-Content-Type-Options "nosniff"
+			Cache-Control "no-cache"
+		}
+	}
+	# ---- fin del bloque agregado ----
+"""
 CONTROL = """
 	# ---- Plataforma CONTROL · MONITOREO · ADMINISTRACIÓN en /control/ (agregado) ----
 	redir / /control/ 302
@@ -103,6 +120,7 @@ CONTROL = """
 	# ---- fin del bloque agregado ----
 """
 blocks = [("Práctica 5.1: página de visión", CV), ("Práctica 5.2: sensores del teléfono", SENSORES),
+          ("Gemelo digital 3D en /3d/", TRES_D),
           ("Plataforma CONTROL · MONITOREO", CONTROL)]
 missing = [(k, b) for k, b in blocks if k not in s]
 if not missing:
@@ -116,7 +134,7 @@ print("Bloques que se agregan:", ", ".join(k for k, _ in missing))
 PY
 RC=$?
 if [ $RC -eq 3 ]; then
-  echo "El Caddyfile ya tenía los tres bloques: solo se actualizaron los archivos."
+  echo "El Caddyfile ya tenía todos los bloques: solo se actualizaron los archivos."
   sudo systemctl reload caddy
 elif [ $RC -eq 0 ]; then
   paso "4/5 Validando la configuración nueva (todavía no se aplica)"
@@ -137,11 +155,11 @@ rm -f "$TMP_NEW" "$TMP_OLD"
 
 paso "5/5 Comprobando"
 sleep 2
-for p in control/ cv/ sensores/ control/assets/js/app.js sensores/assets/js/app.js; do
+for p in control/ cv/ sensores/ 3d/ control/assets/js/app.js 3d/assets/vendor/three-bundle.min.js; do
   printf '%-30s -> ' "/$p"; curl -s -o /dev/null -w '%{http_code}\n' "https://$SITE/$p"
 done
 printf '%-30s -> ' "/ (redirige)"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://$SITE/"
 printf '%-30s -> ' "API /health"; curl -s "https://$SITE/health"; echo
 echo
 echo "Listo (esperado: 200 en todas, 302 hacia /control/ y {\"status\":\"ok\",...}):"
-echo "  https://$SITE/control/    https://$SITE/cv/    https://$SITE/sensores/"
+echo "  https://$SITE/control/    https://$SITE/cv/    https://$SITE/sensores/    https://$SITE/3d/"

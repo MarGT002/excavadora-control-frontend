@@ -156,6 +156,11 @@ Los motores y controladores son los mismos archivos de las prácticas (sin DOM n
 - Reconexión WSS: nueva carga REST de estado e historial.
 - Concurrencia: cada consulta tiene número de secuencia y se abortan las anteriores; un REST viejo no sobrescribe un evento WSS más nuevo; deduplicación por `id_historial`.
 - Fechas: RDS entrega fechas sin zona; se interpretan como UTC (`DB_TIME_OFFSET` en `config.js`) y se muestran en hora de Ciudad de México.
+- **Gemelo 3D** (`views/twin-view.js`): un modelo three.js de la excavadora que replica en tiempo real los eventos WSS `movimiento`, `demo_movimiento` y `detener` de la unidad, vengan de donde vengan.
+  - Usa los mismos archivos del repositorio [practica-5-4-3d-iot](https://github.com/MarGT002/practica-5-4-3d-iot): `twin/twin-engine.js` y `twin/excavator-3d.js`, más `vendor/three-bundle.min.js`.
+  - Cada orden dura `duracion_ms` (1 s si no viene) o hasta DETENER, igual que el firmware.
+  - three.js se carga solo al abrir MONITOREO y solo se dibuja mientras la vista está visible. No envía nada.
+  - En el teléfono vertical, un botón alterna entre el historial y el modelo.
 
 ## Ejecutar en local
 
@@ -182,13 +187,15 @@ Todo el proyecto queda en el mismo dominio que la API, sin tocar CORS:
 | `https://appt1.deguel.site/control/` | CONTROL · MONITOREO · ADMINISTRACIÓN (`/` redirige aquí) |
 | `https://appt1.deguel.site/cv/` | Práctica 5.1 · visión por gestos |
 | `https://appt1.deguel.site/sensores/` | Práctica 5.2 · sensores del teléfono |
+| `https://appt1.deguel.site/3d/` | Gemelo digital 3D (three.js) |
+| `https://appt1.deguel.site/voz/` | Práctica 5.3 · voz con IA (se publica con `~/practica-5-3-ia-iot/deploy/publicar-voz.sh`) |
 
 En la EC2: `git clone https://github.com/MarGT002/excavadora-control-frontend.git ~/excavadora-control-frontend` (solo la primera vez) y después
-`bash ~/excavadora-control-frontend/deploy/publicar-sitio.sh`. El script descarga o actualiza los tres repositorios, copia solo `index.html` y `assets/`,
+`bash ~/excavadora-control-frontend/deploy/publicar-sitio.sh`. El script descarga o actualiza los repositorios, copia solo `index.html` y `assets/`,
 respalda el Caddyfile en `Caddyfile.antes-sitio`, **agrega** únicamente los bloques que falten, valida antes de aplicar y comprueba las rutas.
 Para actualizar después de un cambio se ejecuta el mismo comando.
 
-**Una sola sesión para todo el sitio:** el token se guarda en `localStorage`, así que el inicio de sesión de CONTROL vale en `/cv/` y `/sensores/` (y en otras pestañas). Si se abre una de esas páginas sin sesión, manda aquí con `?volver=` y, al entrar, regresa. Cerrar sesión en cualquiera la cierra en todas. Los roles los sigue validando el backend en cada petición y en el WSS. El botón de cuadrícula de la barra superior abre Visión y Sensores.
+**Una sola sesión para todo el sitio:** el token se guarda en `localStorage`, así que el inicio de sesión de CONTROL vale en `/cv/`, `/sensores/`, `/voz/` y `/3d/` (y en otras pestañas). Si se abre una de esas páginas sin sesión, manda aquí con `?volver=` y, al entrar, regresa. Cerrar sesión en cualquiera la cierra en todas. Los roles los sigue validando el backend en cada petición y en el WSS. El botón de cuadrícula de la barra superior abre Visión, Sensores, Voz y 3D.
 
 ## Pruebas funcionales (verificación WSS independiente)
 

@@ -95,9 +95,9 @@
             <button type="button" class="user-logout" id="btn-logout" role="menuitem"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
           </div>
         </div>
-        <!-- Accesos a las aplicaciones de las prácticas 5.1 y 5.2 (mismo sitio) -->
+        <!-- Accesos a las demás aplicaciones del sitio (5.1, 5.2, 5.3 y gemelo 3D) -->
         <div class="apps-menu" id="apps-menu">
-          <button type="button" class="theme-btn" id="apps-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="apps-pop" title="Otras aplicaciones: Visión y Sensores">
+          <button type="button" class="theme-btn" id="apps-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="apps-pop" title="Otras aplicaciones: Visión, Sensores, Voz y 3D">
             <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i><span class="visually-hidden">Otras aplicaciones</span>
           </button>
           <nav class="apps-pop" id="apps-pop" aria-label="Otras aplicaciones" hidden>
@@ -106,6 +106,12 @@
             </a>
             <a class="apps-link" href="https://appt1.deguel.site/sensores/" role="menuitem">
               <i class="bi bi-phone" aria-hidden="true"></i><span><b>Sensores del teléfono</b><small>Práctica 5.2 · inclinar y sacudir</small></span>
+            </a>
+            <a class="apps-link" href="https://appt1.deguel.site/voz/" role="menuitem">
+              <i class="bi bi-mic" aria-hidden="true"></i><span><b>Voz con IA</b><small>Práctica 5.3 · dictar órdenes</small></span>
+            </a>
+            <a class="apps-link" href="https://appt1.deguel.site/3d/" role="menuitem">
+              <i class="bi bi-box" aria-hidden="true"></i><span><b>Gemelo 3D</b><small>Modelo three.js en tiempo real</small></span>
             </a>
           </nav>
         </div>
@@ -415,7 +421,7 @@
     </section>
 
     <!-- ===================== VISTA MONITOREO ===================== -->
-    <section id="view-monitoreo" class="view view--monitor" aria-labelledby="monitor-title" hidden>
+    <section id="view-monitoreo" class="view view--monitor" data-pane="hist" aria-labelledby="monitor-title" hidden>
       <h2 id="monitor-title" class="visually-hidden">Monitoreo en tiempo real</h2>
 
       <!-- Último movimiento -->
@@ -440,12 +446,30 @@
         <p class="note" id="last-note">«Reportado» = publicado por el backend; no confirma ejecución física.</p>
       </article>
 
+      <!-- Gemelo digital 3D: replica en tiempo real los eventos WSS de la unidad -->
+      <article class="panel twin" aria-labelledby="twin-title">
+        <div class="panel-head">
+          <h3 id="twin-title" class="panel-title"><i class="bi bi-box" aria-hidden="true"></i> Gemelo 3D</h3>
+          <div class="panel-tools">
+            <span class="tag" id="twin-state" data-s="idle">En reposo</span>
+            <button type="button" class="icon-btn mon-switch" data-pane="hist" aria-label="Ver el historial" title="Ver el historial"><i class="bi bi-list-ol" aria-hidden="true"></i></button>
+            <button type="button" class="icon-btn" id="twin-center" aria-label="Centrar cámara" title="Centrar cámara"><i class="bi bi-camera" aria-hidden="true"></i></button>
+            <button type="button" class="icon-btn" id="twin-reset" aria-label="Volver el modelo al origen" title="Volver al origen (no mueve el vehículo real)"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="twin-scene" id="twin-scene">
+          <p class="twin-fallback" id="twin-fallback" hidden></p>
+        </div>
+        <p class="twin-foot"><span id="twin-active">Sin salidas activas</span> · último: <span id="twin-last">—</span></p>
+      </article>
+
       <!-- Historial -->
       <article class="panel history" aria-labelledby="hist-title">
         <div class="panel-head">
           <h3 id="hist-title" class="panel-title"><i class="bi bi-list-ol" aria-hidden="true"></i> Últimos 10 movimientos</h3>
           <div class="panel-tools">
             <span class="tag" id="hist-status" data-s="idle">Cargando…</span>
+            <button type="button" class="icon-btn mon-switch" data-pane="twin" aria-label="Ver el gemelo 3D" title="Ver el gemelo 3D"><i class="bi bi-box" aria-hidden="true"></i></button>
             <button type="button" class="icon-btn" id="btn-resync" aria-label="Resincronizar estado e historial" title="Resincronizar">
               <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
             </button>

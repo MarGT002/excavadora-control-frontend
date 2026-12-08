@@ -24,6 +24,7 @@ import { InicioView } from './views/inicio-view.js';
 import { ControlView } from './views/control-view.js';
 import { SourceView } from './views/source-view.js';
 import { MonitorView } from './views/monitor-view.js';
+import { TwinView } from './views/twin-view.js';
 import { AdminView } from './views/admin-view.js';
 import { el } from './utils/dom.js';
 
@@ -36,6 +37,7 @@ initIndicators();
 const control = new ControlView();
 new SourceView(control);           // Palancas | Gestos (5.1) | Teléfono (5.2)
 const monitor = new MonitorView();
+new TwinView();                    // gemelo 3D dentro de MONITOREO
 new InicioView();
 new AdminView();
 
@@ -51,12 +53,12 @@ function setAdminLabel() {
 }
 narrow.addEventListener('change', setAdminLabel);
 
-/** ?volver=/sensores/ o /cv/: después de iniciar sesión se regresa a esa página del sitio. */
+/** ?volver=/sensores/, /cv/, /voz/ o /3d/: después de iniciar sesión se regresa a esa página del sitio. */
 const VOLVER = (() => {
   const v = new URLSearchParams(location.search).get('volver');
-  return v && /^\/(cv|sensores)\/$/.test(v) ? v : null;
+  return v && /^\/(cv|sensores|voz|3d)\/$/.test(v) ? v : null;
 })();
-const APP_NAMES = { '/cv/': 'Visión por gestos', '/sensores/': 'Sensores del teléfono' };
+const APP_NAMES = { '/cv/': 'Visión por gestos', '/sensores/': 'Sensores del teléfono', '/voz/': 'Voz con IA', '/3d/': 'Gemelo 3D' };
 
 async function onSession(user) {
   if (user && VOLVER && user.tipo !== 'INVITADO') { location.replace(VOLVER); return; }   // el invitado primero reserva aquí
