@@ -7,6 +7,9 @@
  *   - Repetir la misma orden reinicia su tiempo. Varias salidas pueden estar activas a la vez.
  *   - DETENER libera todas las salidas al instante.
  *   - Un evento de dispositivo desconectado no mueve nada.
+ *   - El brazo del carrito es CÍCLICO (mecanismo de manivela): si se mantiene BAJAR_BRAZO, baja hasta su punto
+ *     más bajo y después vuelve a subir, sin fin; SUBIR_BRAZO recorre el mismo ciclo en sentido contrario.
+ *     Se modela con una fase: brazo = centro + amplitud · cos(fase). BAJAR aumenta la fase y SUBIR la reduce.
  * Lo que el modelo NO sabe: si el vehículo real se movió de verdad (no tiene sensores de posición).
  *
  *   const twin = new TwinEngine(CONFIG.TWIN, CONFIG.CODES);
@@ -30,12 +33,13 @@ export class TwinEngine {
   constructor(cfg, codes) {
     this.#cfg = cfg;
     this.#codes = codes;
-    this.state = TwinEngine.initial();
+    this.state = TwinEngine.initial(cfg);
     this.onChange = () => {};
   }
 
-  static initial() {
-    return { x: 0, z: 0, heading: 0, cabin: 0, boom: deg(10), lights: false, power: false, horn: false, demo: false, demoT: 0, active: [] };
+  static initial(cfg) {
+    const phase = Math.acos(Math.min(1, Math.max(-1, (10 - mid(cfg)) / amp(cfg))));   // brazo a 10°, bajando si se pulsa BAJAR
+    return { x: 0, z: 0, heading: 0, cabin: 0, boomPhase: phase, boom: deg(10), lights: false, power: false, horn: false, demo: false, demoT: 0, active: [] };
   }
 
   /** Nombre del comando de un evento: primero por código (como el firmware), después por nombre. */
@@ -102,7 +106,11 @@ export class TwinEngine {
       s.z = clamp(s.z + Math.cos(s.heading) * drive * c.SPEED * dt, -c.ARENA, c.ARENA);
     }
     if (cabin) s.cabin = wrap(s.cabin + cabin * deg(c.CABIN_DEG_S) * dt);
-    if (boom) s.boom = clamp(s.boom + boom * deg(c.BOOM_DEG_S) * dt, deg(c.BOOM_MIN_DEG), deg(c.BOOM_MAX_DEG));
+    if (boom) {
+      // SUBIR (+1) reduce la fase y BAJAR (-1) la aumenta: un ciclo completo dura BOOM_CYCLE_S segundos
+      s.boomPhase = wrapPos(s.boomPhase - boom * ((Math.PI * 2) / c.BOOM_CYCLE_S) * dt);
+      s.boom = deg(mid(c) + amp(c) * Math.cos(s.boomPhase));
+    }
     const horn = now < this.#hornUntil;
     const demo = now < this.#demoUntil;
     if (horn !== s.horn || demo !== s.demo) changed = true;
@@ -121,12 +129,15 @@ export class TwinEngine {
     this.#until.clear();
     this.#demoUntil = 0;
     this.#hornUntil = 0;
-    this.state = TwinEngine.initial();
+    this.state = TwinEngine.initial(this.#cfg);
     this.#emit();
   }
 
   #emit() { this.onChange(this.state); }
 }
 
+function mid(c) { return (c.BOOM_MIN_DEG + c.BOOM_MAX_DEG) / 2; }
+function amp(c) { return (c.BOOM_MAX_DEG - c.BOOM_MIN_DEG) / 2; }
+function wrapPos(a) { const t = Math.PI * 2; return ((a % t) + t) % t; }
 function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 function wrap(a) { const t = Math.PI * 2; return ((a + Math.PI) % t + t) % t - Math.PI; }

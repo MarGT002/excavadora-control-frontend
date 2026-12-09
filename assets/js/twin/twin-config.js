@@ -14,9 +14,9 @@ export const TWIN_CONFIG = Object.freeze({
     SPEED: 0.6,                  // unidades de escena por segundo (avance/retroceso)
     TURN_DEG_S: 45,              // giro de orugas
     CABIN_DEG_S: 60,             // giro de cabina
-    BOOM_DEG_S: 35,              // brazo
-    BOOM_MIN_DEG: -25,
-    BOOM_MAX_DEG: 45,
+    BOOM_CYCLE_S: 4,             // brazo cíclico: segundos para bajar y volver a subir (ajustable midiendo el carrito)
+    BOOM_MIN_DEG: -8,            // punto más bajo: el cucharón queda justo sobre el suelo
+    BOOM_MAX_DEG: 45,            // punto más alto
     ARENA: 6,                    // el vehículo no sale de un cuadrado de ±6 unidades
     HORN_MS: 1000
   }),

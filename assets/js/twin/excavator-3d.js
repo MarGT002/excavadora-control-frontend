@@ -18,6 +18,7 @@ const YELLOW = 0xf5b301;
 const DARK = 0x23262d;
 const STEEL = 0x6b7280;
 const TRAIL_MAX = 600;
+const BOOM_FLOOR = (-8 * Math.PI) / 180;   // con el brazo más abajo el cucharón tocaría el suelo
 
 export class ExcavatorView {
   follow = true;
@@ -111,7 +112,7 @@ export class ExcavatorView {
     const sway = s.demo ? Math.sin(s.demoT * Math.PI * 6) * 0.35 : 0;
     const bob = s.demo ? Math.sin(s.demoT * Math.PI * 4) * 0.25 : 0;
     P.turret.rotation.y = s.cabin + sway;
-    P.boom.rotation.x = -(s.boom + bob);
+    P.boom.rotation.x = -Math.max(BOOM_FLOOR, s.boom + bob);   // nunca atraviesa el suelo
 
     // Luces
     P.headMat.emissiveIntensity = s.lights ? 2.5 : 0;
