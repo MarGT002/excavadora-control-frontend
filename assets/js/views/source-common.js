@@ -27,16 +27,17 @@ export function commonBlockers(source) {
   if (appState.wsStatus !== 'ONLINE') r.push('WSS no está en línea');
   if (appState.demoRunning) r.push('DEMO en curso');
   if (commands.owner !== source) r.push('otra fuente de control está en uso');
-  if (commands.mode !== 'REAL') r.push('CONTROL está en DEMO (habilita REAL primero)');
   return r;
 }
 
 const STATE_TAG = {
-  DESARMADO: ['idle', 'Apagado'], LOCAL: ['live', 'Local · simulación'], ARMADO: ['done', 'Envío real'],
-  ENVIANDO: ['running', 'Enviando…'], ERROR: ['error', 'Error · rearma']
+  DESARMADO: ['idle', 'Apagado'], LOCAL: ['live', 'Preparando'], ARMADO: ['done', 'Lista'],
+  ENVIANDO: ['running', 'Enviando…'], ERROR: ['error', 'Error']
 };
+/** En CONTROL la fuente lista envía según el modo global: DEMO (simulador) o REAL (API). */
 export function paintState(tag, state) {
-  const [s, txt] = STATE_TAG[state] ?? ['idle', state];
+  let [s, txt] = STATE_TAG[state] ?? ['idle', state];
+  if (state === 'ARMADO' || state === 'ENVIANDO') txt = `${txt} · ${commands.mode}`;
   tag.dataset.s = s;
   tag.textContent = txt;
 }
@@ -49,12 +50,12 @@ export function describeEvent(type, d, out) {
     out.dataset.s = d.simulated ? 'sim' : 'wait';
   } else if (type === 'response') {
     if (d.simulated || d.late) return;
+    if (d.ok && d.body?.simulado) { out.textContent = `${commandLabel(d.name)} · simulado (DEMO)`; out.dataset.s = 'sim'; return; }
     out.textContent = d.ok ? `${commandLabel(d.name)} · aceptado (${d.ms} ms)` : `${commandLabel(d.name)} · ${d.status ? `HTTP ${d.status}` : (d.error || 'sin respuesta')}`;
     out.dataset.s = d.ok ? 'ok' : 'bad';
   }
 }
 
 export function stateToast(d) {
-  if (d.state === 'ERROR') toast(`Envío deshabilitado: ${d.reason}`, 'error', 5000);
-  else if (d.state === 'ARMADO' && d.reason) toast(d.reason, 'ok', 4000);
+  if (d.state === 'ERROR') { toast(`Fuente detenida: ${d.reason}`, 'error', 5000); bus.emit('source:fault', d.reason); }
 }

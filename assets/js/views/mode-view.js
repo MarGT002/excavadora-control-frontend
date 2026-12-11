@@ -24,6 +24,7 @@ export class ModeView {
     bus.on('ws:status', (s) => { if (s !== 'ONLINE') this.toDemo(`WSS ${s.toLowerCase()}`, { tryStop: false }); this.#paint(); });
     bus.on('vehicle:changed', () => { this.toDemo('Cambio de unidad'); this.#paint(); });
     bus.on('control:mode', () => this.#paint());
+    bus.on('source:fault', (reason) => this.toDemo(`Fuente detenida: ${reason}`));
     window.addEventListener('offline', () => this.toDemo('Sin conexión de red', { tryStop: false }));
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.toDemo('Página oculta'); });
     this.#paint();

@@ -126,8 +126,8 @@ Reglas: un POST al **cambiar** de dirección (nunca por píxel) y reenvíos cont
 Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono · Voz**. Solo una fuente controla a la vez:
 
 - La fuente elegida toma el control exclusivo del `CommandService` (como una palanca); las palancas, el control físico y los botones de funciones quedan bloqueados.
-- Cambiar de fuente envía **DETENER**, apaga la cámara o los sensores de la anterior y la nueva empieza en **modo local** (simula sin llamar a la API).
-- **Envío real** se habilita por separado en cada fuente y exige unidad, catálogo, WSS en línea, calibración y que no corra una DEMO.
+- Cambiar de fuente envía **DETENER** y apaga la cámara o los sensores de la anterior.
+- **Sin selector propio de envío:** cada fuente se habilita sola cuando está lista y envía según el modo global **DEMO / REAL** de CONTROL. Estar lista significa: cámara o sensores activos y calibrados, o servicio de IA disponible, más unidad, catálogo y WSS.
 - DETENER (botón, `Esc`/`Espacio`) también detiene y desarma gestos y sensores. Salir de CONTROL, ocultar la página, perder la red o el WSS, cambiar de unidad o iniciar una DEMO los detiene o desarma.
 
 | Fuente | Cómo se usa | `origen` del movimiento |
@@ -206,7 +206,7 @@ three.js r187 está empaquetado localmente en `assets/js/vendor/three-bundle.min
 - **DEMO**, el modo predeterminado: las 4 fuentes funcionan, pero ninguna orden llega a la API. El `CommandService` publica `cmd:local` y el gemelo la simula. Las secuencias DEMO almacenadas requieren REAL, porque mueven el carrito.
 - **REAL**: requiere autorización explícita (diálogo), unidad, catálogo, API y WSS en línea. El gemelo se mueve **solo** con eventos WSS válidos, nunca por el clic ni por la respuesta HTTP.
 - **Vuelta a DEMO automática:** perder el WSS, la API o la red, cambiar de unidad u ocultar la página regresa a DEMO. Si hay conexión, se solicita un DETENER real y se avisa que no está confirmado. El modo REAL se rearma a mano.
-- **Fuentes:** el «Envío real» de Gestos, Teléfono y Voz solo se habilita con CONTROL en REAL. La confirmación de la IA se conserva.
+- **Fuentes:** Palancas, Gestos, Teléfono y Voz usan el mismo selector DEMO/REAL; no hay un «Envío real» por fuente. La confirmación de la IA se conserva. Si una fuente falla en REAL, CONTROL vuelve a DEMO.
 - **Trazabilidad:** solicitado (`requested`) → aceptado (HTTP 201, `accepted`) → reportado (evento WSS, `event`). En DEMO la fase es `simulated`.
 
 ### El mismo gemelo en las demás pantallas

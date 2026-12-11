@@ -125,7 +125,7 @@ class CommandService {
     }
     if (this.#mode === 'DEMO') {
       this.#simulate(cmd.nombre, origen);
-      return Promise.resolve({ status: 0, body: null, simulated: true });
+      return Promise.resolve({ status: 200, body: { simulado: true }, simulated: true });   // 2xx: la fuente lo cuenta como aceptado por el simulador
     }
     return this.#dispatch(cmd, this.#gen, { origen, rethrow: true });
   }

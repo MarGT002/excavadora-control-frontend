@@ -30,7 +30,9 @@ export class SourceView {
     bus.on('catalog:loaded', () => Object.values(this.#panels).forEach((p) => p.setCatalog()));
     bus.on('vehicle:changed', () => Object.values(this.#panels).forEach((p) => p.disarm('Cambio de unidad: envío deshabilitado')));
     bus.on('ws:status', (s) => { if (s !== 'ONLINE') Object.values(this.#panels).forEach((p) => p.fault(`WSS ${s.toLowerCase()}`)); });
-    bus.on('control:mode', ({ mode }) => { if (mode === 'DEMO') Object.values(this.#panels).forEach((p) => p.disarm('CONTROL en DEMO: envío real deshabilitado')); });
+    bus.on('control:mode', () => { this.#panel?.rearm(); this.#panel?.refreshTag(); });
+    // La fuente elegida se habilita sola en cuanto está lista (sin botón «Envío real» propio)
+    setInterval(() => { if (this.#view === 'control') this.#panel?.tryArm(); }, 500);
     bus.on('demo:state', (s) => { if (['starting', 'running'].includes(s.phase)) Object.values(this.#panels).forEach((p) => p.disarm('DEMO en curso')); });
     bus.on('view:changed', (v) => {
       this.#view = v;
@@ -60,6 +62,7 @@ export class SourceView {
       this.#current = 'palancas';
     }
     this.#paint();
+    this.#panel?.rearm();
     toast(`Fuente de control: ${CONFIG.FUENTES[this.#current].nombre}`, 'info');
   }
 

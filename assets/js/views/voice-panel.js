@@ -3,6 +3,8 @@ import { AudioManager } from '../voice/audio-manager.js';
 import { AiClient } from '../voice/ai-client.js';
 import { CommandController, STATES } from '../voice/command-controller.js';
 import { CommandServiceAdapter, catalogNames, commonBlockers, describeEvent } from './source-common.js';
+import { commands } from '../core/command-service.js';
+import { bus } from '../core/store.js';
 import { session } from '../core/session.js';
 import { vehicle } from '../core/vehicle.js';
 import { toast } from '../ui/toast.js';
@@ -140,6 +142,25 @@ export class VoicePanel {
     this.#controller.confirmar(id);
   }
 
+  /** Se habilita sola cuando el servicio de IA está listo; envía según DEMO/REAL de CONTROL. Confirmar sigue siendo obligatorio. */
+  tryArm() {
+    if (this.#controller.armed || this.#controller.state === STATES.ERROR) return false;
+    if (this.#blockersAll().length) return false;
+    this.#controller.armar();
+    return true;
+  }
+
+  #blockersAll() { return [...commonBlockers(SOURCE), ...this.#blockers()]; }
+
+  /** Repinta la etiqueta de estado (p. ej. al cambiar DEMO/REAL). */
+  refreshTag() { this.#paintState(this.#controller.state); }
+
+  rearm() {
+    if (this.#controller.armed) return;
+    if (this.#controller.state === STATES.ERROR && !this.#blockersAll().length) { this.#controller.armar(); return; }
+    this.tryArm();
+  }
+
   #toggleArm() {
     if (this.#controller.armed) { this.#controller.desarmar('Envío deshabilitado'); return; }
     const b = [...commonBlockers(SOURCE), ...this.#blockers()];
@@ -148,7 +169,7 @@ export class VoicePanel {
   }
 
   #onEvent(type, d) {
-    if (type === 'state') { this.#paintState(d.state); if (d.state === STATES.ERROR) toast(`Voz: ${d.reason}`, 'error', 5000); return; }
+    if (type === 'state') { this.#paintState(d.state); if (d.state === STATES.ERROR) { toast(`Voz: ${d.reason}`, 'error', 5000); bus.emit('source:fault', d.reason); } return; }
     if (type === 'armed') {
       $('pv-arm').setAttribute('aria-pressed', String(d.armed));
       $('pv-local').setAttribute('aria-pressed', String(!d.armed));
@@ -158,7 +179,7 @@ export class VoicePanel {
     if (type === 'proposal') {
       $('pv-prop').dataset.s = 'ready';
       $('pv-prop-cmd').textContent = `${commandLabel(d.codigo)}`;
-      $('pv-prop-sub').textContent = `«${d.transcripcion}» · ${d.duracion_ms} ms · ${this.#controller.armed ? 'se ENVIARÁ' : 'se simula'}`;
+      $('pv-prop-sub').textContent = `«${d.transcripcion}» · ${d.duracion_ms} ms · ${this.#controller.armed && commands.mode === 'REAL' ? 'se ENVIARÁ al carrito' : 'se simula (DEMO)'}`;
       $('pv-confirm').dataset.id = String(d.id);
       $('pv-confirm').disabled = false;
       $('pv-reject').disabled = false;
@@ -178,7 +199,7 @@ export class VoicePanel {
 
   #paintState(state) {
     const tag = $('pv-mode');
-    const [s, txt] = state === STATES.DESARMADO && this.#controller.armed ? ['done', 'Envío real'] : (TAG[state] ?? ['idle', state]);
+    const [s, txt] = state === STATES.DESARMADO ? (this.#controller.armed ? ['done', `Lista · ${commands.mode}`] : ['idle', 'Preparando']) : (TAG[state] ?? ['idle', state]);
     tag.dataset.s = s;
     tag.textContent = txt;
     $('pv-mic').dataset.busy = String(state === STATES.INTERPRETANDO);

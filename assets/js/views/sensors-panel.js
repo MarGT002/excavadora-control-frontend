@@ -226,6 +226,30 @@ export class SensorsPanel {
     return r;
   }
 
+  /**
+   * Sin selector propio de envío: en CONTROL la fuente se habilita sola en cuanto está lista
+   * (cámara/sensores activos y calibrados) y envía según el modo global DEMO/REAL.
+   * Tras un error no se rehabilita sola: hace falta volver a elegir REAL o la fuente.
+   */
+  tryArm() {
+    if (this.#controller.armed || this.#controller.state === STATES.ERROR) return false;
+    if (this.#blockers().length) return false;
+    this.#controller.armar();
+    return true;
+  }
+
+  /** Cambio de modo o de fuente: limpia un error previo y vuelve a intentar. */
+  #blockersAll() { return this.#blockers(); }
+
+  /** Repinta la etiqueta de estado (p. ej. al cambiar DEMO/REAL). */
+  refreshTag() { paintState($('pt-mode'), this.#controller.state); }
+
+  rearm() {
+    if (this.#controller.armed) return;
+    if (this.#controller.state === STATES.ERROR && !this.#blockersAll().length) { this.#controller.armar(); return; }
+    this.tryArm();
+  }
+
   #toggleArm() {
     if (this.#controller.armed) { this.#controller.desarmar('Envío deshabilitado'); return; }
     const b = this.#blockers();

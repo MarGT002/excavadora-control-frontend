@@ -898,3 +898,7 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
   .view--control[data-mode="DEMO"][data-source="palancas"] .demo { display: none; }
   .view--control[data-mode="REAL"] .twin-host--control { height: clamp(110px, 16dvh, 160px); }
 }
+
+/* CONTROL: el envío de cada fuente lo decide el modo global DEMO/REAL (sin selector propio) */
+.view--control .source-panel .src-mode { display: none; }
+.emo-l { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
