@@ -849,7 +849,7 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .wss-log li[data-k="ok"] { color: #4ade80; } .wss-log li[data-k="warn"] { color: #fbbf24; }
 .wss-log li[data-k="stop"] { color: #f87171; } .wss-log li[data-k="sys"] { color: #94a3b8; font-style: italic; }
 @media (orientation: landscape), (min-width: 1000px) {
-  .view--monitor { grid-template-rows: auto minmax(0, 1fr) clamp(130px, 22vh, 220px); grid-template-areas: "last hist" "twin hist" "wss wss"; }
+  .view--monitor { grid-template-rows: auto minmax(0, 1fr) clamp(150px, 26vh, 260px); grid-template-areas: "last hist" "twin hist" "twin wss"; }
 }
 .mon-switch { display: none; }
 @media (max-width: 575.98px) and (orientation: portrait) {
