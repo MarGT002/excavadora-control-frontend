@@ -16,7 +16,7 @@ export class ControlTwin {
   /** @param {import('./control-view.js').ControlView} control */
   constructor(control) {
     this.#control = control;
-    bus.on('cmd:local', ({ name }) => this.#twin?.local(name));
+    bus.on('cmd:local', ({ name, ms }) => this.#twin?.local(name, ms));
     bus.on('ws:message', (m) => this.#twin?.wss(m));
     bus.on('ws:status', (s) => this.#twin?.connection(s === 'ONLINE'));
     bus.on('vehicle:changed', () => this.#twin?.setVehicle(vehicle.current?.id ?? null));

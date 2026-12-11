@@ -4,6 +4,7 @@ import { catalog } from '../core/catalog.js';
 import { vehicle } from '../core/vehicle.js';
 import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
+import { demos } from '../core/demo-service.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,6 +52,7 @@ export class ModeView {
     if (!ok) return;
     const again = this.blockers();
     if (again.length) { toast(`No se puede pasar a REAL: ${again.join(', ')}`, 'warn', 5000); return; }
+    if (demos.simulating) await demos.cancel();       // una simulación local no pasa al carrito real
     commands.setMode('REAL', 'Autorizado por el usuario');
     toast(`Modo REAL: ${u.codigo ?? u.nombre}`, 'ok');
   }

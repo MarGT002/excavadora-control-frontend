@@ -13,6 +13,7 @@ class DemoService {
   #state = { phase: 'idle', id: null, nombre: '', orden: 0, total: 0, comando: '', message: '' };
   #busy = false;
   #silenceTimer = null;
+  #local = null;            // { cancelled } mientras se reproduce una DEMO en el simulador (modo DEMO de CONTROL)
 
   constructor() {
     bus.on('ws:message', (m) => this.#onEvent(m));
@@ -41,8 +42,50 @@ class DemoService {
     }
   }
 
+  /**
+   * Modo DEMO de CONTROL: reproduce la secuencia almacenada SOLO en el simulador (gemelo 3D).
+   * Lee los pasos (GET /demos/{id}) y publica 'cmd:local' con la duración de cada paso; no inicia nada en el backend.
+   */
+  async startLocal(demo) {
+    if (this.#busy || appState.demoRunning) return;
+    this.#busy = true;
+    const run = { cancelled: false, wake: null };
+    this.#local = run;
+    this.#set({ phase: 'starting', id: demo.id, nombre: demo.nombre, orden: 0, total: 0, comando: '', message: 'Cargando pasos (simulación)…' });
+    try {
+      const d = await Api.demo(demo.id);
+      const pasos = (d.pasos ?? []).filter((p) => p.comando);
+      if (run.cancelled) return;
+      this.#set({ phase: 'running', total: pasos.length, message: 'Simulando en el carrito virtual (sin enviar al real)' });
+      for (let i = 0; i < pasos.length && !run.cancelled; i++) {
+        const p = pasos[i];
+        this.#set({ orden: i + 1, comando: p.comando, message: `Simulación · paso ${i + 1}: ${p.comando}` });
+        bus.emit('cmd:local', { name: p.comando, ms: p.duracion || undefined });
+        await new Promise((res) => { run.wake = res; setTimeout(res, Math.max(0, p.duracion) + Math.max(0, p.pausa)); });
+      }
+      if (run.cancelled) return;
+      bus.emit('cmd:local', { name: 'DETENER' });
+      this.#finish('done', 'DEMO simulada finalizada');
+    } catch (e) {
+      if (!run.cancelled) this.#finish('error', `No se pudo simular: ${e.message}`);
+    } finally {
+      if (this.#local === run) this.#local = null;
+      this.#busy = false;
+    }
+  }
+
+  get simulating() { return Boolean(this.#local); }
+
   /** Cancela la DEMO en curso. Devuelve true si la API la aceptó o no había nada que cancelar. */
   async cancel() {
+    if (this.#local) {
+      this.#local.cancelled = true;
+      this.#local.wake?.();
+      this.#local = null;
+      bus.emit('cmd:local', { name: 'DETENER' });
+      this.#finish('cancelled', 'DEMO simulada cancelada');
+      return true;
+    }
     if (!appState.demoRunning && this.#state.phase !== 'starting') return true;
     this.#set({ phase: 'cancelling', message: 'Solicitando cancelación…' });
     try {
@@ -56,6 +99,7 @@ class DemoService {
   }
 
   #onEvent(m) {
+    if (this.#local) return;           // durante una simulación local no se mezclan eventos reales
     switch (m.tipo) {
       case 'demo_inicio':
         this.#set({ phase: 'running', id: m.idDemo, nombre: m.nombre || this.#state.nombre, total: m.total ?? 0, orden: 0, message: 'DEMO iniciada (evento WSS)' });

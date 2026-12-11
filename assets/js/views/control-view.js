@@ -353,10 +353,13 @@ export class ControlView {
     select.addEventListener('change', () => this.#renderDemo(demos.state, false));
     $('btn-demo-start').addEventListener('click', () => {
       const demo = this.demoList.find((d) => String(d.id) === select.value);
-      if (commands.mode !== 'REAL') { toast('Las secuencias DEMO almacenadas mueven el carrito real: habilita el modo REAL', 'warn', 5000); return; }
-      if (demo) { this.releaseAll(); demos.start(demo); }
+      if (!demo) return;
+      this.releaseAll();
+      if (commands.mode === 'REAL') demos.start(demo);    // la ejecuta el backend y llega al carrito real
+      else demos.startLocal(demo);                         // DEMO: solo en el carrito virtual
     });
     $('btn-demo-cancel').addEventListener('click', async () => {
+      if (demos.simulating) { await demos.cancel(); return; }
       const ok = await demos.cancel();
       if (ok) commands.send(C.STOP, { source: 'stop' });
     });

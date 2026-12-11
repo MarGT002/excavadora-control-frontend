@@ -893,10 +893,16 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .pv-ia[data-s="bad"] { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
 .pv-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
 .pv-text input { min-height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0 10px; font-size: .82rem; min-width: 0; }
-/* Teléfono vertical: en DEMO la secuencia almacenada (que requiere REAL) se oculta y deja lugar al gemelo */
+/* Teléfono vertical: el gemelo cede altura a la secuencia DEMO y las palancas */
 @media (max-width: 699.98px) and (orientation: portrait) {
-  .view--control[data-mode="DEMO"][data-source="palancas"] .demo { display: none; }
-  .view--control[data-mode="REAL"] .twin-host--control { height: clamp(110px, 16dvh, 160px); }
+  .view--control[data-source="palancas"] .twin-host--control { height: clamp(100px, 15dvh, 160px); }
+  .view--control[data-source="palancas"] .demo-msg,
+  .view--control[data-source="palancas"] .demo-progress { display: none; }
+  .view--control[data-source="palancas"] .aux-grid .btn-aux { min-height: 42px; padding-block: 2px; }
+  .view--control[data-source="palancas"] .btn-stop { height: 46px; }
+  .view--control[data-source="palancas"] .center-cell { gap: 6px; }
+  .view--control[data-source="palancas"] .demo { padding: 6px 8px; }
+  .view--control[data-source="palancas"] .demo-head { margin-bottom: 4px; }
 }
 
 /* CONTROL: el envío de cada fuente lo decide el modo global DEMO/REAL (sin selector propio) */

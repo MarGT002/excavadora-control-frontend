@@ -194,7 +194,7 @@ python3 modelo/herramientas/armar_glb.py <carpeta_stl> assets/models/excavadora_
 | Módulo | Responsabilidad |
 |---|---|
 | `twin-config.js` | Escala, velocidades estimadas, límites, códigos reales del catálogo |
-| `twin-motion.js` | Cinemática pura, sin DOM ni red. Integra por delta de tiempo (acotado a 100 ms). Pulsos de `duracion_ms` con tope de 3 s; DETENER libera todo. Orugas diferenciales `v=(vR+vL)/2`, `ω=(vR−vL)/separación`. Brazo **cíclico** como el del carrito real. |
+| `twin-motion.js` | Cinemática pura, sin DOM ni red. Integra por delta de tiempo (acotado a 100 ms). Pulsos de `duracion_ms` con tope de 10 s; DETENER libera todo. Orugas diferenciales `v=(vR+vL)/2`, `ω=(vR−vL)/separación`. Brazo **cíclico** como el del carrito real. |
 | `twin-sync.js` | DEMO/REAL. Filtra tipo, vehículo y código; ignora duplicados y eventos obsoletos (timestamp del servidor). Al perder el WSS detiene el modelo y marca la pose como **desconocida**; nunca reproduce órdenes antiguas. Mide la latencia de recepción a render. |
 | `twin-model.js` | Carga el GLB (GLTFLoader), aplica la pose, gira las ruedas y actualiza los pistones |
 | `twin-viewer.js` | Escena, cámara, OrbitControls, luces, sombras, suelo, pantalla completa, restablecer vista, estado de carga, FPS. Un solo `requestAnimationFrame`, pausado cuando el panel no se ve. |
@@ -203,7 +203,8 @@ three.js r187 está empaquetado localmente en `assets/js/vendor/three-bundle.min
 
 ### DEMO y REAL
 
-- **DEMO**, el modo predeterminado: las 4 fuentes funcionan, pero ninguna orden llega a la API. El `CommandService` publica `cmd:local` y el gemelo la simula. Las secuencias DEMO almacenadas requieren REAL, porque mueven el carrito.
+- **DEMO**, el modo predeterminado: las 4 fuentes funcionan, pero ninguna orden llega a la API. El `CommandService` publica `cmd:local` y el gemelo la simula.
+- **Secuencias DEMO almacenadas:** en DEMO se reproducen solo en el gemelo. Se leen sus pasos con `GET /demos/{id}` y se respeta la duración y pausa de cada uno, sin iniciar nada en el backend. En REAL las ejecuta el backend como siempre.
 - **REAL**: requiere autorización explícita (diálogo), unidad, catálogo, API y WSS en línea. El gemelo se mueve **solo** con eventos WSS válidos, nunca por el clic ni por la respuesta HTTP.
 - **Vuelta a DEMO automática:** perder el WSS, la API o la red, cambiar de unidad u ocultar la página regresa a DEMO. Si hay conexión, se solicita un DETENER real y se avisa que no está confirmado. El modo REAL se rearma a mano.
 - **Fuentes:** Palancas, Gestos, Teléfono y Voz usan el mismo selector DEMO/REAL; no hay un «Envío real» por fuente. La confirmación de la IA se conserva. Si una fuente falla en REAL, CONTROL vuelve a DEMO.
@@ -261,7 +262,7 @@ En la EC2: `git clone https://github.com/MarGT002/excavadora-control-frontend.gi
 respalda el Caddyfile en `Caddyfile.antes-sitio`, **agrega** únicamente los bloques que falten, valida antes de aplicar y comprueba las rutas.
 Para actualizar después de un cambio se ejecuta el mismo comando.
 
-**Una sola sesión para todo el sitio:** el token se guarda en `localStorage`, así que el inicio de sesión de CONTROL vale en `/cv/`, `/sensores/`, `/voz/` y `/3d/` (y en otras pestañas). Si se abre una de esas páginas sin sesión, manda aquí con `?volver=` y, al entrar, regresa. Cerrar sesión en cualquiera la cierra en todas. Los roles los sigue validando el backend en cada petición y en el WSS. El botón de cuadrícula de la barra superior abre Visión, Sensores, Voz y 3D.
+**Una sola sesión para todo el sitio:** el token se guarda en `localStorage`, así que el inicio de sesión de CONTROL vale en `/cv/`, `/sensores/`, `/voz/` y `/3d/` (y en otras pestañas). Si se abre una de esas páginas sin sesión, manda aquí con `?volver=` y, al entrar, regresa. Cerrar sesión en cualquiera la cierra en todas. Los roles los sigue validando el backend en cada petición y en el WSS.
 
 ## Pruebas funcionales (verificación WSS independiente)
 
