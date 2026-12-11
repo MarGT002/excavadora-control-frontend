@@ -24,6 +24,7 @@ import { InicioView } from './views/inicio-view.js';
 import { ControlView } from './views/control-view.js';
 import { SourceView } from './views/source-view.js';
 import { MonitorView } from './views/monitor-view.js';
+import { WsConsole } from './views/ws-console.js';
 import { TwinView } from './views/twin-view.js';
 import { ModeView } from './views/mode-view.js';
 import { ControlTwin } from './views/control-twin.js';
@@ -41,6 +42,7 @@ new SourceView(control);           // Palancas | Gestos (5.1) | Teléfono (5.2) 
 new ModeView();                    // DEMO (predeterminado) / REAL con autorización explícita
 new ControlTwin(control);          // gemelo 3D en CONTROL (práctica 5.4)
 const monitor = new MonitorView();
+new WsConsole();
 new TwinView();                    // gemelo 3D dentro de MONITOREO
 new InicioView();
 new AdminView();

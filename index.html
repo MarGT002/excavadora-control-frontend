@@ -527,6 +527,20 @@
         </div>
         <p class="note">Individuales persistidos en RDS. Los pasos internos de una DEMO no se guardan aquí.</p>
       </article>
+
+      <!-- Consola WSS: eventos publicados por el servidor en el canal de la unidad, en vivo -->
+      <article class="panel wss-console" aria-labelledby="wss-title">
+        <div class="panel-head">
+          <h3 id="wss-title" class="panel-title"><i class="bi bi-terminal" aria-hidden="true"></i> Consola WSS</h3>
+          <div class="panel-tools">
+            <span class="mono wss-count" id="wss-count">0 eventos</span>
+            <span class="tag" id="wss-status" data-s="idle">Inactivo</span>
+            <button type="button" class="icon-btn" id="wss-pause" aria-pressed="false" aria-label="Pausar o reanudar la consola" title="Pausar / reanudar"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+            <button type="button" class="icon-btn" id="wss-clear" aria-label="Limpiar la consola" title="Limpiar"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <ol class="wss-log mono" id="wss-log" aria-live="off"></ol>
+      </article>
     </section>
 
     <!-- ===================== VISTA ADMINISTRACIÓN / MI CUENTA ===================== -->
