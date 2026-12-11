@@ -783,7 +783,19 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .src-legend summary { cursor: pointer; color: var(--primary); font-weight: 600; }
 .src-legend ul { margin: 6px 0 0; padding-left: 18px; }
 /* Teléfono */
-.tel-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 10px; align-items: center; }
+.tel-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.tel-vis { display: flex; align-items: center; gap: 8px; }
+
+.tel-gauge { margin: 0; display: grid; justify-items: center; gap: 2px; }
+.tel-gauge svg { width: 92px; height: auto; }
+.tel-gauge figcaption { color: var(--muted); font: 600 .7rem var(--font-mono, monospace); }
+.g-ring { fill: var(--panel-2); stroke: var(--line); stroke-width: 2; }
+.g-lbl { fill: var(--muted); font: 600 8px sans-serif; text-anchor: middle; }
+.g-needle { fill: var(--primary); } .g-tail { fill: var(--line); } .g-hub { fill: #fff; }
+.g-dead { fill: rgba(147,197,253,.08); stroke: var(--primary); stroke-dasharray: 3 3; stroke-width: 1; }
+.g-cross { stroke: var(--line); stroke-width: 1; }
+.g-bubble { fill: var(--accent); stroke: #fff; stroke-width: 1.5; transition: cx .08s linear, cy .08s linear; }
+@media (max-width: 899.98px) { .tel-row { grid-template-columns: minmax(0, 1fr); } .tel-vis { justify-content: center; } }
 .tel-wrap { perspective: 400px; display: grid; place-items: center; padding: 6px 0; }
 .tel-phone {
   width: 56px; aspect-ratio: 9 / 18; border-radius: 12px; background: var(--grad); border: 2px solid var(--line-2);
@@ -805,11 +817,6 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .tel-touch button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .tel-touch button:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 575.98px) {
-  /* Mapa de inclinación visible también en teléfono, en tamaño compacto */
-  .tel-row { grid-template-columns: 46px minmax(0, 1fr); gap: 8px; }
-  .tel-wrap { padding: 2px 0; }
-  .tel-phone { width: 34px; border-radius: 8px; }
-  .tel-phone span { height: 3px; margin-top: 4px; }
   .source-panel .src-read { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .source-panel .src-read dd { font-size: .78rem; }
   .source-panel .panel-head { margin-bottom: 0; }

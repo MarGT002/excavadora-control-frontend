@@ -56,7 +56,9 @@ export class SensorManager {
     const out = { orientation: 'granted', motion: 'granted' };
     const ask = async (Ev, k) => {
       if (typeof Ev?.requestPermission !== 'function') return;          // Android/escritorio: no se pide
-      try { out[k] = await Ev.requestPermission(); } catch (e) { out[k] = 'denied'; this.#onLog('error', `Permiso de ${k}: ${e?.message || e}`); }
+      // Algunos navegadores (Chrome reciente) exponen requestPermission pero nunca responden: no esperar más de 2 s
+      const wait = new Promise((res) => setTimeout(() => res('granted'), 2000));
+      try { out[k] = await Promise.race([Ev.requestPermission(), wait]); } catch (e) { out[k] = 'denied'; this.#onLog('error', `Permiso de ${k}: ${e?.message || e}`); }
     };
     // iOS: las dos solicitudes salen en el mismo toque (si se encadenan, Safari rechaza la segunda)
     await Promise.all([ask(globalThis.DeviceOrientationEvent, 'orientation'), ask(globalThis.DeviceMotionEvent, 'motion')]);

@@ -102,7 +102,7 @@ export class SensorsPanel {
   async #start() {
     // iOS: el permiso se pide dentro del toque del usuario (esta función se llama directo desde el clic)
     const p = await this.#sensors.requestPermission();
-    if (p.orientation !== 'granted' || p.motion !== 'granted') {
+    if (p.orientation === 'denied' || p.motion === 'denied') {   // Chrome puede responder 'prompt': no es negación
       toast('Permiso de sensores denegado. En iOS: Ajustes › Safari › Movimiento y orientación.', 'error', 6000);
       return;
     }
@@ -151,6 +151,14 @@ export class SensorsPanel {
     $('pt-alpha').textContent = fmt(o.alpha);
     const rel = this.#last.rel;
     $('pt-phone').style.transform = rel ? `rotateX(${rel.pitch.toFixed(1)}deg) rotateY(${rel.roll.toFixed(1)}deg)` : '';
+    // Mapa: burbuja de inclinación (zona muerta punteada) y aguja de giro respecto al neutro
+    const k = 36 / 40, pitch = rel?.pitch ?? 0, roll = rel?.roll ?? 0;
+    $('pt-bubble').setAttribute('cx', (50 + Math.max(-36, Math.min(36, roll * k))).toFixed(1));
+    $('pt-bubble').setAttribute('cy', (50 - Math.max(-36, Math.min(36, pitch * k))).toFixed(1));
+    $('pt-dead').setAttribute('r', (SX.ORIENTATION.TRACK_DEADZONE_DEG * k).toFixed(1));
+    $('pt-level').textContent = rel ? `${Math.round(Math.hypot(pitch, roll))}°` : '—';
+    $('pt-needle').setAttribute('transform', `rotate(${(-(rel?.yaw ?? 0)).toFixed(1)} 50 50)`);
+    $('pt-yaw').textContent = rel?.yaw == null ? '—' : `${Math.round(rel.yaw)}°`;
     if (this.#shake.phase !== 'idle') return;
     const g = this.#last;
     const cmd = g.kind === 'move' ? this.#controller.commandFor(g.gesture) : null;
