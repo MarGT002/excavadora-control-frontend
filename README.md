@@ -194,7 +194,7 @@ python3 modelo/herramientas/armar_glb.py <carpeta_stl> assets/models/excavadora_
 | Módulo | Responsabilidad |
 |---|---|
 | `twin-config.js` | Escala, velocidades estimadas, límites, códigos reales del catálogo |
-| `twin-motion.js` | Cinemática pura, sin DOM ni red. Integra por delta de tiempo (acotado a 100 ms). Pulsos de `duracion_ms` con tope de 10 s; DETENER libera todo. Orugas diferenciales `v=(vR+vL)/2`, `ω=(vR−vL)/separación`. Brazo **cíclico** como el del carrito real. |
+| `twin-motion.js` | Cinemática pura, sin DOM ni red. Integra por delta de tiempo (acotado a 100 ms). Pulsos de `duracion_ms` con tope de 10 s; DETENER libera todo. Orugas diferenciales `v=(vR+vL)/2`, `ω=(vR−vL)/separación`. Brazo **cíclico** como el del carrito real. La DEMO integrada (13) reproduce la rutina observada en el carrito y regresa a la pose original. |
 | `twin-sync.js` | DEMO/REAL. Filtra tipo, vehículo y código; ignora duplicados y eventos obsoletos (timestamp del servidor). Al perder el WSS detiene el modelo y marca la pose como **desconocida**; nunca reproduce órdenes antiguas. Mide la latencia de recepción a render. |
 | `twin-model.js` | Carga el GLB (GLTFLoader), aplica la pose, gira las ruedas y actualiza los pistones |
 | `twin-viewer.js` | Escena, cámara, OrbitControls, luces, sombras, suelo, pantalla completa, restablecer vista, estado de carga, FPS. Un solo `requestAnimationFrame`, pausado cuando el panel no se ve. |

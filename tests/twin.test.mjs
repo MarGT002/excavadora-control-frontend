@@ -142,3 +142,27 @@ test('cambiar de modo detiene el modelo', () => {
   s.setMode(MODES.REAL);
   assert.deepEqual(s.motion.step(10).active, []);
 });
+
+test('DEMO (código 13): rutina del carrito y regreso a la pose original', () => {
+  const m = mk();
+  const s0 = { ...m.state };
+  m.command('DEMO', 0);
+  const seen = new Set();
+  let maxZ = 0;
+  for (let t = 16; t <= 12000; t += 16) { m.step(t); m.state.active.forEach((n) => seen.add(n)); maxZ = Math.max(maxZ, m.state.z); }
+  assert.deepEqual([...seen], C.DEMO_SEQUENCE.map(([n]) => n), 'mismo orden que la rutina');
+  assert.ok(maxZ > 0.05 && maxZ < 0.08, `avanza 5–8 cm (${maxZ})`);
+  for (const k of ['x', 'z', 'heading', 'cabin', 'boom']) assert.ok(Math.abs(m.state[k] - s0[k]) < 0.004, `${k} regresa`);
+  assert.equal(m.state.demo, false);
+  assert.equal(m.state.lights, false);
+});
+
+test('DETENER corta la DEMO', () => {
+  const m = mk();
+  m.command('DEMO', 0);
+  run(m, 16, 500);
+  m.command('DETENER', 500);
+  m.step(520);
+  assert.equal(m.state.demo, false);
+  assert.deepEqual(m.state.active, []);
+});
