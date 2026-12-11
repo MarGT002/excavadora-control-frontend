@@ -805,8 +805,11 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .tel-touch button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .tel-touch button:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 575.98px) {
-  .tel-row { grid-template-columns: minmax(0, 1fr); }
-  .tel-wrap { display: none; }
+  /* Mapa de inclinación visible también en teléfono, en tamaño compacto */
+  .tel-row { grid-template-columns: 46px minmax(0, 1fr); gap: 8px; }
+  .tel-wrap { padding: 2px 0; }
+  .tel-phone { width: 34px; border-radius: 8px; }
+  .tel-phone span { height: 3px; margin-top: 4px; }
   .source-panel .src-read { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .source-panel .src-read dd { font-size: .78rem; }
   .source-panel .panel-head { margin-bottom: 0; }
