@@ -165,12 +165,18 @@ export class CommandController {
 
   /** Botón de un toque (ENCENDER / LUCES / BOCINA): una orden por toque, sin movimiento activo. */
   touchToggle(name) {
-    if (this.#state === STATES.DESARMADO || this.#state === STATES.ERROR) return;
+    // Encender / Luces / Bocina: un toque basta (no requieren sensores, calibración ni «Mantener para mover»)
     const cmd = this.commandFor(name);
     if (!cmd) return;
-    if (!this.enabled) { this.#emit('log', { level: 'warn', msg: 'Mantén presionado «Mantener para mover» para usar los botones' }); return; }
     if (this.#active) { this.#emit('log', { level: 'warn', msg: `${cmd} ignorado: hay un movimiento activo` }); return; }
-    this.#enqueue(cmd, `táctil ${cmd}`);
+    if (this.armed) { this.#enqueue(cmd, `táctil ${cmd}`); return; }
+    // Sin sensores armados: envío directo (sigue el modo global DEMO/REAL) sin cambiar el estado de la fuente
+    const seq = ++this.#seq, t0 = this.#now();
+    this.#emit('request', { seq, name: cmd, why: `táctil ${cmd}`, simulated: false });
+    this.#sink.send(cmd, {}).then(
+      (r) => this.#emit('response', { seq, name: cmd, status: r.status, ok: r.status >= 200 && r.status < 300, body: r.body, ms: Math.round(this.#now() - t0) }),
+      (e) => this.#emit('response', { seq, name: cmd, status: Number.isInteger(e?.status) ? e.status : 0, ok: false, error: e?.message || String(e), ms: Math.round(this.#now() - t0) })
+    );
   }
 
   // ---------------------------------------------------------------- entrada por muestra
