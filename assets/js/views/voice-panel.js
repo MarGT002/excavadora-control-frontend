@@ -18,6 +18,13 @@ import { commandLabel } from '../utils/format.js';
 const $ = (id) => document.getElementById(id);
 export const SOURCE = 'voz';
 const PROVIDER_KEY = 'iot53.proveedor';
+// Palabra clave: una orden solo se acepta si la frase la incluye («Eva, avanza»). DETENER no la necesita.
+// «Eba» se acepta porque en español la b y la v suenan igual y la transcripción puede escribirla así.
+export const PALABRA_CLAVE = 'Eva';
+const VARIANTES_CLAVE = ['eva', 'eba'];
+const sinAcentos = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const tienePalabraClave = (t) => sinAcentos(t).split(/[^a-z0-9ñ]+/).some((w) => VARIANTES_CLAVE.includes(w));
+const micBloqueado = () => { try { return document.featurePolicy?.allowsFeature?.('microphone') === false; } catch { return false; } };
 const TAG = {
   DESARMADO: ['idle', 'Local · simulación'], GRABANDO: ['running', 'Grabando'], INTERPRETANDO: ['running', 'Interpretando'],
   PROPUESTA: ['live', 'Confirma'], CONFIRMADO: ['done', 'Confirmado'], ERROR: ['error', 'Error · rearma']
@@ -53,6 +60,7 @@ export class VoicePanel {
     });
     this.#audio.onAutoStop = () => this.#finish();
     if (!AudioManager.supported()) { $('pv-mic').disabled = true; $('pv-status').textContent = 'Este navegador no permite grabar: usa el texto de prueba.'; }
+    else if (micBloqueado()) $('pv-status').textContent = 'El sitio no permite usar el micrófono (Permissions-Policy del servidor): vuelve a publicar CONTROL.';
     this.#paintState(this.#controller.state);
     setInterval(() => this.#controller.tick(), 100);
     this.#drawWave();
@@ -101,7 +109,11 @@ export class VoicePanel {
       $('pv-status').textContent = 'Habla ahora… pulsa de nuevo para terminar (máx. 8 s)';
     } catch (e) {
       this.#controller.cancelar('No se pudo grabar');
-      $('pv-status').textContent = e.kind === 'denied' ? 'Permiso de micrófono denegado: usa el texto de prueba.' : e.message;
+      const msg = e.kind !== 'denied' ? e.message
+        : micBloqueado() ? 'El sitio no permite usar el micrófono (Permissions-Policy del servidor): vuelve a publicar CONTROL.'
+          : 'Permiso de micrófono denegado: actívalo en el candado de la barra de direcciones o usa el texto de prueba.';
+      $('pv-status').textContent = msg;
+      toast(msg, 'warn', 6000);
     }
   }
 
@@ -123,8 +135,12 @@ export class VoicePanel {
     this.#controller.interpretando();
     $('pv-status').textContent = `Interpretando con ${provider === 'groq' ? 'Groq' : 'Gemini'}…`;
     try {
-      const p = await this.#ai.interpret({ provider, vehicleId: vehicle.current.id, audio, text });
+      let p = await this.#ai.interpret({ provider, vehicleId: vehicle.current.id, audio, text });
       if (gen !== this.#gen) return;
+      // Palabra clave: sin «Eva» en lo que se dijo (o escribió) no se propone ningún movimiento; DETENER siempre pasa
+      if (p?.valido && p.codigo !== VX.STOP_COMMAND && !tienePalabraClave(p.transcripcion || text)) {
+        p = { ...p, valido: false, motivo: `falta la palabra clave «${PALABRA_CLAVE}» (di «${PALABRA_CLAVE}, avanza»)` };
+      }
       $('pv-trans').textContent = p.transcripcion ? `«${p.transcripcion}»` : '(vacío)';
       $('pv-lat').textContent = `${p.latencia_ms} · ${p.ida_vuelta_ms} ms`;
       this.#controller.propuesta(p);

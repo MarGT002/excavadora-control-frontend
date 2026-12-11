@@ -89,7 +89,8 @@ export function handShape(pts, img, cfg) {
   return {
     fingers, angles, thumbOut, thumbUp,
     thumbAngle: Math.round(thumbAngle),
-    pinch: dist(pts[4], pts[8]) / palm,
+    // Pinza: se toma la menor entre 3D y 2D (la profundidad de MediaPipe es ruidosa y a veces separa las puntas)
+    pinch: Math.min(dist(pts[4], pts[8]) / palm, dist(img[4], img[8]) / (dist(img[0], img[9]) || 1e-6)),
     palm
   };
 }
@@ -217,8 +218,14 @@ function classifyLeft(hand, s, ext, cfg, cal, prev, base) {
 function classifyRight(side, s, ext, fold, cfg, prev, base) {
   const f = s.fingers;
   const pinchThr = prev === 'DER_PINZA' ? cfg.PINCH_OPEN_RATIO : cfg.PINCH_CLOSE_RATIO;     // histéresis de pinza
-  // "OK": índice tocando al pulgar y los otros tres extendidos -> pinza cerrada
-  if (s.pinch < pinchThr && f.middle === true && f.ring === true && f.pinky === true) {
+  // "OK": índice tocando al pulgar y los otros tres arriba. Flexible: en el OK el anular y el meñique suelen
+  // quedar algo curvos (indecisos), así que basta con que ninguno esté doblado y al menos uno esté recto,
+  // o que uno esté doblado pero los otros dos rectos. Un puño (tres doblados) nunca cuenta como OK.
+  const otros = [f.middle, f.ring, f.pinky];
+  const arriba = otros.filter((v) => v === true).length;
+  const abajo = otros.filter((v) => v === false).length;
+  const tresArriba = abajo === 0 ? arriba >= 1 : abajo === 1 && arriba === 2;
+  if (s.pinch < pinchThr && tresArriba) {
     return result(side, 'DER_PINZA', clamp01(1 - s.pinch / pinchThr), base);
   }
   if (fold === 4) {

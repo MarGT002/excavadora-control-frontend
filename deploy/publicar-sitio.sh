@@ -111,7 +111,7 @@ CONTROL = """
 		root * /var/www/control
 		file_server
 		header {
-			Permissions-Policy "camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), microphone=(), geolocation=()"
+			Permissions-Policy "camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), microphone=(self), geolocation=()"
 			Referrer-Policy "strict-origin-when-cross-origin"
 			X-Content-Type-Options "nosniff"
 			Cache-Control "no-cache"
@@ -122,15 +122,23 @@ CONTROL = """
 blocks = [("Práctica 5.1: página de visión", CV), ("Práctica 5.2: sensores del teléfono", SENSORES),
           ("Gemelo digital 3D en /3d/", TRES_D),
           ("Plataforma CONTROL · MONITOREO", CONTROL)]
+# Corrección de un bloque ya publicado: CONTROL necesita el micrófono para la fuente «Voz (IA)»
+OLD_CTRL = 'Permissions-Policy "camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), microphone=(), geolocation=()"'
+fixed = s.count(OLD_CTRL)
+s = s.replace(OLD_CTRL, OLD_CTRL.replace("microphone=()", "microphone=(self)"))
 missing = [(k, b) for k, b in blocks if k not in s]
-if not missing:
-    sys.exit(3)                                  # nada que agregar
-m = re.search(r"^[^\n#]*" + re.escape(site) + r"[^\n]*\{[ \t]*$", s, re.M)
-if not m:
-    sys.exit(2)
-add = "".join(b for _, b in missing)
-open(out, "w", encoding="utf-8").write(s[:m.end()] + add + s[m.end():])
-print("Bloques que se agregan:", ", ".join(k for k, _ in missing))
+if not missing and not fixed:
+    sys.exit(3)                                  # nada que agregar ni corregir
+if missing:
+    m = re.search(r"^[^\n#]*" + re.escape(site) + r"[^\n]*\{[ \t]*$", s, re.M)
+    if not m:
+        sys.exit(2)
+    add = "".join(b for _, b in missing)
+    s = s[:m.end()] + add + s[m.end():]
+    print("Bloques que se agregan:", ", ".join(k for k, _ in missing))
+if fixed:
+    print("Se permite el micrófono en /control/ (fuente Voz)")
+open(out, "w", encoding="utf-8").write(s)
 PY
 RC=$?
 if [ $RC -eq 3 ]; then
