@@ -218,7 +218,13 @@ export class CommandController {
     // 3) Hombre muerto suelto en envío real: la orientación no mueve
     if (!this.enabled) {
       if (this.#active && this.#active.source !== 'touch') this.#sendStop('sin «Mantener para mover»');
-      this.#cand = { key: 'disabled', since: t };
+      // El seguro se quita al pasar por neutral aunque el botón esté suelto (moverse sigue exigiendo el botón)
+      const k = orient.kind === 'move' || orient.kind === 'conflict' ? 'disabled' : 'disabled-neutral';
+      if (k !== this.#cand.key) this.#cand = { key: k, since: t };
+      if (k === 'disabled-neutral' && this.#latched && t - this.#cand.since >= this.#cfg.STABLE_MS) {
+        this.#latched = false;
+        this.#emit('log', { level: 'info', msg: 'Posición neutral: listo para recibir gestos' });
+      }
       return this.#intent('disabled', null, orient.gesture);
     }
 

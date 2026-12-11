@@ -58,8 +58,8 @@ export class SensorManager {
       if (typeof Ev?.requestPermission !== 'function') return;          // Android/escritorio: no se pide
       try { out[k] = await Ev.requestPermission(); } catch (e) { out[k] = 'denied'; this.#onLog('error', `Permiso de ${k}: ${e?.message || e}`); }
     };
-    await ask(globalThis.DeviceOrientationEvent, 'orientation');
-    await ask(globalThis.DeviceMotionEvent, 'motion');
+    // iOS: las dos solicitudes salen en el mismo toque (si se encadenan, Safari rechaza la segunda)
+    await Promise.all([ask(globalThis.DeviceOrientationEvent, 'orientation'), ask(globalThis.DeviceMotionEvent, 'motion')]);
     return out;
   }
 
