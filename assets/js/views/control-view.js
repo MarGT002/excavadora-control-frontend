@@ -34,7 +34,7 @@ const STICKS = {
 const ESTADOS = { DISPONIBLE: 'Disponible', VENDIDO: 'Vendida', EXHIBICION: 'Exhibición', INACTIVO: 'Inactiva' };
 const LONG_PRESS_MS = 650;
 
-const PHASE_TEXT = { requested: 'solicitado', accepted: 'aceptado por API', event: 'evento WSS recibido', error: 'error' };
+const PHASE_TEXT = { requested: 'solicitado', accepted: 'aceptado por API', event: 'evento WSS recibido', error: 'error', simulated: 'simulado (DEMO)' };
 
 export class ControlView {
   constructor() {
@@ -332,7 +332,7 @@ export class ControlView {
       });
 
       if (t.phase === 'requested') this.#markAux(t.name, 'sending', false);
-      else if (t.phase === 'accepted' || t.phase === 'event') this.#markAux(t.name, '');
+      else if (t.phase === 'accepted' || t.phase === 'event' || t.phase === 'simulated') this.#markAux(t.name, '');
       else if (t.phase === 'error') {
         toast(`${commandLabel(t.name)}: ${t.msg}`, 'error');
         this.#markAux(t.name, 'error');
@@ -353,6 +353,7 @@ export class ControlView {
     select.addEventListener('change', () => this.#renderDemo(demos.state, false));
     $('btn-demo-start').addEventListener('click', () => {
       const demo = this.demoList.find((d) => String(d.id) === select.value);
+      if (commands.mode !== 'REAL') { toast('Las secuencias DEMO almacenadas mueven el carrito real: habilita el modo REAL', 'warn', 5000); return; }
       if (demo) { this.releaseAll(); demos.start(demo); }
     });
     $('btn-demo-cancel').addEventListener('click', async () => {

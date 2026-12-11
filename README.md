@@ -121,9 +121,9 @@ Reglas: un POST al **cambiar** de dirección (nunca por píxel) y reenvíos cont
 
 **Diseño:** la aplicación ocupa exactamente la pantalla (`100dvh`): no hay desplazamiento de página en celular vertical/horizontal, tableta ni escritorio; las palancas se dimensionan con *container queries* según el espacio disponible.
 
-## Fuentes de control (integración de las prácticas 5.1 y 5.2)
+## Fuentes de control (integración de las prácticas 5.1, 5.2 y 5.3)
 
-Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono**. Solo una fuente controla a la vez:
+Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono · Voz**. Solo una fuente controla a la vez:
 
 - La fuente elegida toma el control exclusivo del `CommandService` (como una palanca); las palancas, el control físico y los botones de funciones quedan bloqueados.
 - Cambiar de fuente envía **DETENER**, apaga la cámara o los sensores de la anterior y la nueva empieza en **modo local** (simula sin llamar a la API).
@@ -134,6 +134,7 @@ Arriba de DETENER hay un selector **Palancas · Gestos · Teléfono**. Solo una 
 |---|---|---|
 | Palancas | Palancas en pantalla, teclado o control físico | `WEB_CONTROL` |
 | Gestos (cámara) | Mano izquierda: inclinar hacia la cámara/atrás = avanzar/retroceder, girar como volante = girar. Mano derecha: ☝️ subir brazo, ✌️ bajar brazo, L cabina izquierda, 👌 cabina derecha, 👍 encender, 🤟 luces, 🤙 bocina. Ambos puños = DETENER. | `WEB_VISION` |
+| Voz (IA) | Grabar una orden (o escribirla en el texto de prueba). La IA (Groq o Gemini, servicio `/voice/` de la 5.3) **propone** un comando; se valida contra el catálogo y solo se ejecuta al pulsar **Confirmar**. Movimientos = pulso de 500–1000 ms seguido de DETENER. | `WEB_VOZ` |
 | Teléfono (sensores) | Abrir CONTROL en el teléfono. Inclinar adelante/atrás = avanzar/retroceder, a los lados = girar; sacudida arriba/abajo = subir/bajar brazo (pulso 0.5 s); rotar el teléfono a la izquierda/derecha = girar la cabina (códigos 7 y 8); botones para Encender, Luces y Bocina. En envío real solo hay movimiento mientras se mantiene **Mantener para mover** (o la tecla `M`). | `WEB_SENSORES` |
 
 Los motores y controladores son los mismos archivos de las prácticas (sin DOM ni red); en CONTROL solo cambia su configuración (`REPEAT_MS: 600`, porque el ESP8266 mantiene cada orden ~1 s) y el adaptador de envío, que pasa por el `CommandService`: no se duplican rutas, catálogo ni la trazabilidad WSS. Las calibraciones usan las mismas claves de `localStorage` que las aplicaciones independientes.
@@ -156,11 +157,76 @@ Los motores y controladores son los mismos archivos de las prácticas (sin DOM n
 - Reconexión WSS: nueva carga REST de estado e historial.
 - Concurrencia: cada consulta tiene número de secuencia y se abortan las anteriores; un REST viejo no sobrescribe un evento WSS más nuevo; deduplicación por `id_historial`.
 - Fechas: RDS entrega fechas sin zona; se interpretan como UTC (`DB_TIME_OFFSET` en `config.js`) y se muestran en hora de Ciudad de México.
-- **Gemelo 3D** (`views/twin-view.js`): un modelo three.js de la excavadora que replica en tiempo real los eventos WSS `movimiento`, `demo_movimiento` y `detener` de la unidad, vengan de donde vengan.
-  - Usa los mismos archivos del repositorio [practica-5-4-3d-iot](https://github.com/MarGT002/practica-5-4-3d-iot): `twin/twin-engine.js` y `twin/excavator-3d.js`, más `vendor/three-bundle.min.js`.
-  - Cada orden dura `duracion_ms` (1 s si no viene) o hasta DETENER, igual que el firmware.
-  - three.js se carga solo al abrir MONITOREO y solo se dibuja mientras la vista está visible. No envía nada.
-  - En el teléfono vertical, un botón alterna entre el historial y el modelo.
+- **Gemelo 3D** (`views/twin-view.js`): observación en modo REAL; replica los eventos WSS válidos de la unidad, vengan de donde vengan. En el teléfono vertical un botón alterna entre el historial y el modelo. Ver la sección «Práctica 5.4».
+
+## Práctica 5.4 · Gemelo digital (rama `practica-5-4-gemelo-digital`)
+
+La rama `main` conserva la versión anterior funcional; esta rama agrega el gemelo digital.
+
+### Modelo 3D articulado (`modelo/`)
+
+- `excavadora_970.scad`: modelo paramétrico de **este** carrito (970), adaptado del `.scad` del autor a partir de las 6 fotografías de `modelo/fotos/`.
+- `herramientas/armar_glb.py`: exporta cada pieza por color con OpenSCAD y arma `assets/models/excavadora_970.glb`:
+  - 363 KB, unos 22 600 triángulos;
+  - escala en metros;
+  - materiales PBR por color.
+- `MEDIDAS.md`: tabla de medidas reales y virtuales con su error, detalles reproducidos y articulaciones.
+
+Jerarquía cinemática, con cada pivote en el centro de su pasador:
+
+```
+excavator → chassis
+          → track_left / track_right → rueda motriz, tensora y rodillos (giran según el avance de su oruga)
+          → turret_pivot (eje vertical) → turret, cab, boom_pivot (eje del pasador)
+                                         → boom → stick_pivot → stick → bucket_pivot → bucket
+anchor_* : anclajes de los 3 pistones (Three.js dibuja camisa y vástago entre ellos)
+```
+
+Regenerar el GLB:
+
+```bash
+openscad -D 'parte="pluma"' -D 'SOLO="#C8862A"' -o pluma__C8862A.stl modelo/excavadora_970.scad   # (por pieza y color)
+python3 modelo/herramientas/armar_glb.py <carpeta_stl> assets/models/excavadora_970.glb
+```
+
+### Módulos (`assets/js/twin/`, sin dependencias entre sí salvo las indicadas)
+
+| Módulo | Responsabilidad |
+|---|---|
+| `twin-config.js` | Escala, velocidades estimadas, límites, códigos reales del catálogo |
+| `twin-motion.js` | Cinemática pura, sin DOM ni red. Integra por delta de tiempo (acotado a 100 ms). Pulsos de `duracion_ms` con tope de 3 s; DETENER libera todo. Orugas diferenciales `v=(vR+vL)/2`, `ω=(vR−vL)/separación`. Brazo **cíclico** como el del carrito real. |
+| `twin-sync.js` | DEMO/REAL. Filtra tipo, vehículo y código; ignora duplicados y eventos obsoletos (timestamp del servidor). Al perder el WSS detiene el modelo y marca la pose como **desconocida**; nunca reproduce órdenes antiguas. Mide la latencia de recepción a render. |
+| `twin-model.js` | Carga el GLB (GLTFLoader), aplica la pose, gira las ruedas y actualiza los pistones |
+| `twin-viewer.js` | Escena, cámara, OrbitControls, luces, sombras, suelo, pantalla completa, restablecer vista, estado de carga, FPS. Un solo `requestAnimationFrame`, pausado cuando el panel no se ve. |
+
+three.js r187 está empaquetado localmente en `assets/js/vendor/three-bundle.min.js` (licencia MIT).
+
+### DEMO y REAL
+
+- **DEMO**, el modo predeterminado: las 4 fuentes funcionan, pero ninguna orden llega a la API. El `CommandService` publica `cmd:local` y el gemelo la simula. Las secuencias DEMO almacenadas requieren REAL, porque mueven el carrito.
+- **REAL**: requiere autorización explícita (diálogo), unidad, catálogo, API y WSS en línea. El gemelo se mueve **solo** con eventos WSS válidos, nunca por el clic ni por la respuesta HTTP.
+- **Vuelta a DEMO automática:** perder el WSS, la API o la red, cambiar de unidad u ocultar la página regresa a DEMO. Si hay conexión, se solicita un DETENER real y se avisa que no está confirmado. El modo REAL se rearma a mano.
+- **Fuentes:** el «Envío real» de Gestos, Teléfono y Voz solo se habilita con CONTROL en REAL. La confirmación de la IA se conserva.
+- **Trazabilidad:** solicitado (`requested`) → aceptado (HTTP 201, `accepted`) → reportado (evento WSS, `event`). En DEMO la fase es `simulated`.
+
+### El mismo gemelo en las demás pantallas
+
+Visión (`/cv/`), Sensores (`/sensores/`), Voz (`/voz/`) y Gemelo 3D (`/3d/`) usan los mismos módulos. En cada página, el modo local de la fuente mueve el gemelo en DEMO y el envío real lo pone en REAL (eventos WSS).
+
+### Pruebas
+
+```bash
+npm test   # node --test tests/twin.test.mjs: límites, signos, orugas diferenciales, brazo cíclico,
+           # duración máxima, STOP, delta acotado, filtros de vehículo/tipo/código, duplicados, obsoletos,
+           # DEMO aislado, desconexión y cambio de modo
+```
+
+Pruebas en local contra la API real, en escritorio y teléfono:
+- en DEMO no hubo ningún `POST /movimientos`;
+- en REAL, el movimiento de la palanca de brazo y cabina llegó por WSS y movió el gemelo;
+- al volver a DEMO se envió el DETENER real.
+
+Las pruebas con el carrito físico (E y F) y la calibración de velocidades quedan para hacerse con el vehículo, en condiciones seguras.
 
 ## Ejecutar en local
 

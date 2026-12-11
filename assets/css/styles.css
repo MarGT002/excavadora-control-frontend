@@ -716,7 +716,7 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
    las funciones y la DEMO se ocultan (la fuente tiene sus propios mandos) y DETENER sigue visible.
    ========================================================= */
 .source-bar {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 3px;
   border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line);
 }
 .source-btn {
@@ -823,19 +823,10 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .view--monitor .twin { grid-area: twin; }
 .view--monitor .history { grid-area: hist; }
 .twin { display: flex; flex-direction: column; min-height: 0; }
-.twin-scene { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); touch-action: none; }
-.twin-scene canvas { position: absolute; inset: 0; display: block; cursor: grab; }
-.twin-fallback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 12px; text-align: center; color: var(--muted); font-size: .84rem; }
-.twin-fallback[hidden] { display: none; }
-.twin-foot { margin: 6px 2px 0; font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twin-foot span { color: var(--text); font-weight: 600; }
-.twin .tag[data-s="live"] { --c: var(--ok); --s: var(--ok-soft); }
+.twin-host { flex: 1; min-height: 0; }
 @media (orientation: landscape), (min-width: 1000px) {
   .view--monitor { grid-template-columns: minmax(280px, 4fr) 7fr; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "last hist" "twin hist"; align-items: stretch; }
   .view--monitor .last-move { align-self: start; }
-}
-@media (orientation: landscape) and (max-height: 560px) {
-  .twin-foot { display: none; }
 }
 .mon-switch { display: none; }
 @media (max-width: 575.98px) and (orientation: portrait) {
@@ -843,4 +834,67 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
   .view--monitor { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "last" "pane"; }
   .view--monitor .twin, .view--monitor .history { grid-area: pane; }
   .view--monitor[data-pane="hist"] .twin, .view--monitor[data-pane="twin"] .history { display: none; }
+}
+
+/* =========================================================
+   Práctica 5.4: modo DEMO/REAL y gemelo 3D en CONTROL (elemento central)
+   ========================================================= */
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); flex: none; }
+.mode-switch button { min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; font: 700 .78rem var(--font-display); letter-spacing: .1em; }
+.mode-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#mode-demo[aria-checked="true"] { background: #4f46e5; color: #fff; }
+#mode-real[aria-checked="true"] { background: #15803d; color: #fff; box-shadow: 0 0 0 2px color-mix(in srgb, #22c55e 40%, transparent); }
+.twin-host--control { flex: 1 1 auto; min-height: 170px; }
+.center-cell { min-height: 0; }
+@media (orientation: landscape), (min-width: 1000px) {
+  .center-cell { height: 100%; justify-content: flex-start !important; }
+  .view--control[data-source="palancas"] .aux-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .view--control[data-source="palancas"] .aux-grid .btn-aux { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; font-size: .7rem; min-height: 50px; text-align: center; }
+  .view--control:not([data-source="palancas"]) .control-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); }
+}
+@media (min-width: 1000px) {
+  .control-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 520px) minmax(0, 1fr); }
+  .stick { --size: clamp(140px, min(100cqw - 16px, 100cqh - 60px), 340px); }
+}
+@media (max-width: 699.98px) and (orientation: portrait) {
+  .twin-host--control { flex: none; height: clamp(130px, 20dvh, 200px); min-height: 0; }
+  .mode-switch button { min-height: 28px; font-size: .7rem; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .twin-host--control { min-height: 110px; }
+  .mode-switch button { min-height: 26px; }
+}
+
+/* Fuente «Voz (IA)» */
+.pv-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.pv-mic-zone { display: grid; justify-items: center; align-content: center; gap: 4px; }
+.pv-mic { width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--line-2); cursor: pointer; display: grid; place-items: center; font-size: 2rem; color: #fff;
+  background: radial-gradient(circle at 50% 35%, var(--stick-base-1), var(--stick-base-2) 65%, var(--stick-base-3)); }
+.pv-mic[aria-pressed="true"] { border-color: #ef4444; background: radial-gradient(circle at 50% 35%, #f87171, #b91c1c 70%); animation: pv-pulse 1.2s ease-in-out infinite; }
+.pv-mic[data-busy="true"] { border-color: var(--wait); }
+.pv-mic:disabled { opacity: .5; cursor: not-allowed; }
+@keyframes pv-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .5); } 50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
+@media (prefers-reduced-motion: reduce) { .pv-mic[aria-pressed="true"] { animation: none; } }
+.pv-time { font-size: .78rem; color: var(--muted); }
+.pv-main { display: grid; grid-template-rows: 36px auto; gap: 6px; min-width: 0; }
+.pv-wave { width: 100%; height: 36px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); }
+.pv-prop { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--bg-2); border: 1px dashed var(--line-2); min-width: 0; }
+.pv-prop[data-s="ready"] { border: 2px solid var(--wait); }
+.pv-prop[data-s="sent"] { border: 2px solid var(--ok); }
+.pv-prop[data-s="bad"] { border: 2px solid var(--bad); }
+.pv-prop-k { font: 600 .62rem var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.pv-prop-cmd { font-size: 1.15rem; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.pv-prop-sub { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.pv-prop-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6px; margin-top: 4px; }
+.pv-confirm:not(:disabled) { background: #15803d; color: #fff; border-color: #15803d; }
+.pv-provider { min-height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0 8px; font-size: .8rem; max-width: 46%; }
+.pv-ia { font-size: .72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+.pv-ia[data-s="ok"] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pv-ia[data-s="bad"] { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.pv-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.pv-text input { min-height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0 10px; font-size: .82rem; min-width: 0; }
+/* Teléfono vertical: en DEMO la secuencia almacenada (que requiere REAL) se oculta y deja lugar al gemelo */
+@media (max-width: 699.98px) and (orientation: portrait) {
+  .view--control[data-mode="DEMO"][data-source="palancas"] .demo { display: none; }
+  .view--control[data-mode="REAL"] .twin-host--control { height: clamp(110px, 16dvh, 160px); }
 }

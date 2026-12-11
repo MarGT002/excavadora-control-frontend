@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="./assets/css/styles.css">
   <link rel="stylesheet" href="./assets/css/admin.css">
+  <link rel="stylesheet" href="./assets/css/twin.css">
 </head>
 <body data-role="none">
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -327,6 +328,52 @@
           </details>
         </section>
 
+        <!-- Fuente «Voz (IA)»: práctica 5.3 integrada. La IA propone; cada orden se confirma. -->
+        <section class="panel source-panel" id="panel-voz" aria-labelledby="pv-title" hidden>
+          <div class="panel-head">
+            <h3 class="panel-title" id="pv-title"><i class="bi bi-mic" aria-hidden="true"></i> Voz con IA</h3>
+            <span class="tag" id="pv-mode" data-s="idle">Local · simulación</span>
+          </div>
+          <div class="pv-row">
+            <div class="pv-mic-zone">
+              <button type="button" class="pv-mic" id="pv-mic" aria-pressed="false" aria-label="Grabar o terminar la orden de voz"><i class="bi bi-mic-fill" aria-hidden="true"></i></button>
+              <span class="pv-time mono" id="pv-time">0.0 s</span>
+            </div>
+            <div class="pv-main">
+              <canvas class="pv-wave" id="pv-wave" aria-hidden="true"></canvas>
+              <div class="pv-prop" id="pv-prop" data-s="idle" aria-live="polite">
+                <span class="pv-prop-k">Propuesta de la IA</span>
+                <strong class="pv-prop-cmd" id="pv-prop-cmd">—</strong>
+                <span class="pv-prop-sub" id="pv-prop-sub">Di «avanza», «gira la cabina a la derecha», «prende las luces»…</span>
+                <div class="pv-prop-actions">
+                  <button type="button" class="btn-src pv-confirm" id="pv-confirm" disabled><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Confirmar</span></button>
+                  <button type="button" class="btn-src" id="pv-reject" disabled><i class="bi bi-x-circle" aria-hidden="true"></i><span>Descartar</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="src-tools">
+            <label class="visually-hidden" for="pv-provider">Proveedor de IA</label>
+            <select id="pv-provider" class="pv-provider"></select>
+            <span class="pv-ia" id="pv-ia" data-s="none">IA…</span>
+            <div class="src-mode" role="group" aria-label="Modo de envío por voz">
+              <button type="button" id="pv-local" aria-pressed="true">Local</button>
+              <button type="button" id="pv-arm" aria-pressed="false">Envío real</button>
+            </div>
+          </div>
+          <form class="pv-text" id="pv-text-form">
+            <label class="visually-hidden" for="pv-text">Instrucción escrita (prueba sin micrófono)</label>
+            <input type="text" id="pv-text" maxlength="300" autocomplete="off" placeholder="Texto de prueba (sin micrófono)">
+            <button type="submit" class="btn-src"><i class="bi bi-send" aria-hidden="true"></i><span>Interpretar</span></button>
+          </form>
+          <dl class="src-read" aria-live="polite">
+            <div><dt>Transcripción</dt><dd id="pv-trans">—</dd></div>
+            <div><dt>Latencia IA</dt><dd id="pv-lat">—</dd></div>
+            <div class="src-wide"><dt>Envío</dt><dd id="pv-http">—</dd></div>
+          </dl>
+          <p class="src-status" id="pv-status" aria-live="polite">La voz se envía al proveedor de IA elegido solo para interpretarla; no se guarda.</p>
+        </section>
+
         <!-- Centro: estado de unidad, DETENER, funciones y DEMO -->
         <div class="center-cell">
           <!-- Fuente de control: exclusiva; cambiarla envía DETENER -->
@@ -334,6 +381,7 @@
             <button type="button" class="source-btn" role="radio" data-source="palancas" aria-checked="true"><i class="bi bi-joystick" aria-hidden="true"></i><span>Palancas</span></button>
             <button type="button" class="source-btn" role="radio" data-source="gestos" aria-checked="false"><i class="bi bi-hand-index" aria-hidden="true"></i><span>Gestos</span></button>
             <button type="button" class="source-btn" role="radio" data-source="telefono" aria-checked="false"><i class="bi bi-phone" aria-hidden="true"></i><span>Teléfono</span></button>
+            <button type="button" class="source-btn" role="radio" data-source="voz" aria-checked="false"><i class="bi bi-mic" aria-hidden="true"></i><span>Voz</span></button>
           </div>
           <!-- Selector de carrito: Admin ve todo el inventario; Usuario solo sus unidades (si tiene más de una) -->
           <div class="unit-switch" id="unit-switch" hidden>
@@ -356,6 +404,13 @@
               <i class="bi bi-stopwatch" aria-hidden="true"></i><span id="guest-timer">--:--</span>
             </span>
           </div>
+
+          <!-- Gemelo digital 3D (práctica 5.4) y modo de operación -->
+          <div class="mode-switch" role="radiogroup" aria-label="Modo de operación">
+            <button type="button" id="mode-demo" role="radio" aria-checked="true"><i class="bi bi-pc-display" aria-hidden="true"></i><span>DEMO</span></button>
+            <button type="button" id="mode-real" role="radio" aria-checked="false"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>REAL</span></button>
+          </div>
+          <div class="twin-host twin-host--control" id="twin-control"></div>
 
           <button type="button" class="btn-stop" id="btn-stop" aria-keyshortcuts="Escape Space" title="Detener (Esc o Espacio · botón B del control)">
             <i class="bi bi-stop-circle-fill" aria-hidden="true"></i>
@@ -451,16 +506,10 @@
         <div class="panel-head">
           <h3 id="twin-title" class="panel-title"><i class="bi bi-box" aria-hidden="true"></i> Gemelo 3D</h3>
           <div class="panel-tools">
-            <span class="tag" id="twin-state" data-s="idle">En reposo</span>
             <button type="button" class="icon-btn mon-switch" data-pane="hist" aria-label="Ver el historial" title="Ver el historial"><i class="bi bi-list-ol" aria-hidden="true"></i></button>
-            <button type="button" class="icon-btn" id="twin-center" aria-label="Centrar cámara" title="Centrar cámara"><i class="bi bi-camera" aria-hidden="true"></i></button>
-            <button type="button" class="icon-btn" id="twin-reset" aria-label="Volver el modelo al origen" title="Volver al origen (no mueve el vehículo real)"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
           </div>
         </div>
-        <div class="twin-scene" id="twin-scene">
-          <p class="twin-fallback" id="twin-fallback" hidden></p>
-        </div>
-        <p class="twin-foot"><span id="twin-active">Sin salidas activas</span> · último: <span id="twin-last">—</span></p>
+        <div class="twin-host" id="twin-monitor"></div>
       </article>
 
       <!-- Historial -->

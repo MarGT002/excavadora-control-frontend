@@ -1,7 +1,7 @@
 import { commands } from '../core/command-service.js';
 import { catalog } from '../core/catalog.js';
 import { vehicle } from '../core/vehicle.js';
-import { appState } from '../core/store.js';
+import { appState, bus } from '../core/store.js';
 import { toast } from '../ui/toast.js';
 import { commandLabel } from '../utils/format.js';
 
@@ -27,6 +27,7 @@ export function commonBlockers(source) {
   if (appState.wsStatus !== 'ONLINE') r.push('WSS no está en línea');
   if (appState.demoRunning) r.push('DEMO en curso');
   if (commands.owner !== source) r.push('otra fuente de control está en uso');
+  if (commands.mode !== 'REAL') r.push('CONTROL está en DEMO (habilita REAL primero)');
   return r;
 }
 
@@ -43,6 +44,7 @@ export function paintState(tag, state) {
 /** Texto de la última solicitud/respuesta (el CommandService ya publica la traza para el resto de la app). */
 export function describeEvent(type, d, out) {
   if (type === 'request') {
+    if (d.simulated) bus.emit('cmd:local', { name: d.name });       // modo local de la fuente -> gemelo 3D (DEMO)
     out.textContent = d.simulated ? `${commandLabel(d.name)} · simulado` : `${commandLabel(d.name)} · enviando…`;
     out.dataset.s = d.simulated ? 'sim' : 'wait';
   } else if (type === 'response') {

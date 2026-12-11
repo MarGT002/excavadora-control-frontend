@@ -25,6 +25,8 @@ import { ControlView } from './views/control-view.js';
 import { SourceView } from './views/source-view.js';
 import { MonitorView } from './views/monitor-view.js';
 import { TwinView } from './views/twin-view.js';
+import { ModeView } from './views/mode-view.js';
+import { ControlTwin } from './views/control-twin.js';
 import { AdminView } from './views/admin-view.js';
 import { el } from './utils/dom.js';
 
@@ -35,7 +37,9 @@ const ROLES = { ADMIN: 'Administrador · empresa', USUARIO: 'Usuario · comprado
 initTheme();
 initIndicators();
 const control = new ControlView();
-new SourceView(control);           // Palancas | Gestos (5.1) | Teléfono (5.2)
+new SourceView(control);           // Palancas | Gestos (5.1) | Teléfono (5.2) | Voz (5.3)
+new ModeView();                    // DEMO (predeterminado) / REAL con autorización explícita
+new ControlTwin(control);          // gemelo 3D en CONTROL (práctica 5.4)
 const monitor = new MonitorView();
 new TwinView();                    // gemelo 3D dentro de MONITOREO
 new InicioView();

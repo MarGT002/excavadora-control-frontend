@@ -5,9 +5,10 @@ import { gamepad } from '../ui/gamepad.js';
 import { toast } from '../ui/toast.js';
 import { VisionPanel } from './vision-panel.js';
 import { SensorsPanel } from './sensors-panel.js';
+import { VoicePanel } from './voice-panel.js';
 
 /**
- * Selector de FUENTE DE CONTROL en CONTROL: Palancas | Gestos (5.1) | Teléfono (5.2).
+ * Selector de FUENTE DE CONTROL en CONTROL: Palancas | Gestos (5.1) | Teléfono (5.2) | Voz (5.3).
  *  - Las fuentes son EXCLUSIVAS: la elegida toma el control (CommandService.claim) y las demás se bloquean.
  *  - Cambiar de fuente envía DETENER, apaga la cámara o los sensores de la anterior y deja la nueva en modo local.
  *  - El DETENER de CONTROL (botón, Esc/Espacio, botón B del control) también detiene y desarma gestos y sensores.
@@ -21,7 +22,7 @@ export class SourceView {
   /** @param {import('./control-view.js').ControlView} control */
   constructor(control) {
     this.#control = control;
-    this.#panels = { gestos: new VisionPanel(), telefono: new SensorsPanel() };
+    this.#panels = { gestos: new VisionPanel(), telefono: new SensorsPanel(), voz: new VoicePanel() };
     document.querySelectorAll('.source-btn').forEach((b) => b.addEventListener('click', () => this.select(b.dataset.source)));
     this.#paint();
 
@@ -29,6 +30,7 @@ export class SourceView {
     bus.on('catalog:loaded', () => Object.values(this.#panels).forEach((p) => p.setCatalog()));
     bus.on('vehicle:changed', () => Object.values(this.#panels).forEach((p) => p.disarm('Cambio de unidad: envío deshabilitado')));
     bus.on('ws:status', (s) => { if (s !== 'ONLINE') Object.values(this.#panels).forEach((p) => p.fault(`WSS ${s.toLowerCase()}`)); });
+    bus.on('control:mode', ({ mode }) => { if (mode === 'DEMO') Object.values(this.#panels).forEach((p) => p.disarm('CONTROL en DEMO: envío real deshabilitado')); });
     bus.on('demo:state', (s) => { if (['starting', 'running'].includes(s.phase)) Object.values(this.#panels).forEach((p) => p.disarm('DEMO en curso')); });
     bus.on('view:changed', (v) => {
       this.#view = v;
@@ -66,6 +68,8 @@ export class SourceView {
     document.querySelectorAll('.source-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.source === this.#current)));
     $('panel-gestos').hidden = this.#current !== 'gestos';
     $('panel-telefono').hidden = this.#current !== 'telefono';
+    $('panel-voz').hidden = this.#current !== 'voz';
+    if (this.#current === 'voz') this.#panels.voz.refresh();
     this.#syncGamepad();
   }
 

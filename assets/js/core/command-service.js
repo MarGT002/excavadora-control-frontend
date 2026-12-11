@@ -18,6 +18,11 @@ const ORIGENES = new Set([CONFIG.ORIGEN, ...Object.values(CONFIG.FUENTES).map((f
  *  - Con una DEMO en ejecución solo se admite DETENER.
  *  - Gestos (5.1) y sensores (5.2) también envían por aquí (request()): toman el control exclusivo como una palanca.
  *
+ * Modo DEMO / REAL (práctica 5.4):
+ *  - DEMO (predeterminado): ninguna orden llega a la API; se publica 'cmd:local' para el simulador (gemelo 3D)
+ *    y la traza marca la fase 'simulated'. Las mismas reglas de arbitraje se aplican.
+ *  - REAL: requiere habilitación explícita (ModeView) y envía por REST como siempre.
+ *
  * Trazabilidad publicada en bus 'cmd:trace':
  *  requested (solicitado) → accepted (aceptado por API, HTTP 201) → event (evento WSS recibido).
  *  Ninguna fase implica ejecución física en los motores.
@@ -29,6 +34,7 @@ class CommandService {
   #seq = 0;
   #owner = null;     // 'drive' | 'arm' | null
   #awaitingEvent = new Map();   // nombre -> seq que espera su evento WSS
+  #mode = 'DEMO';
 
   constructor() {
     bus.on('ws:message', (m) => {
@@ -41,6 +47,17 @@ class CommandService {
   }
 
   get owner() { return this.#owner; }
+  get mode() { return this.#mode; }
+
+  /** Cambia DEMO/REAL. Lo decide ModeView, que valida los requisitos de REAL. */
+  setMode(mode, reason = '') {
+    if (mode !== 'DEMO' && mode !== 'REAL') return;
+    if (mode === this.#mode) return;
+    this.#gen++;
+    this.#pending = null;
+    this.#mode = mode;
+    bus.emit('control:mode', { mode, reason });
+  }
   get busy() { return this.#inFlight; }
 
   /** Una palanca toma (o libera) el control exclusivo. */
@@ -70,7 +87,8 @@ class CommandService {
     if (name === STOP) {
       this.#gen++;
       this.#pending = null;
-      this.#dispatch(cmd, this.#gen);
+      if (this.#mode === 'DEMO') this.#simulate(cmd.nombre, 'CONTROL');
+      else this.#dispatch(cmd, this.#gen);
       return true;
     }
     if (appState.demoRunning) { if (!repeat) this.#trace(name, 'blocked', 'DEMO en curso: usa Cancelar o DETENER'); return false; }
@@ -78,6 +96,7 @@ class CommandService {
       this.#trace(name, 'blocked', source === 'button' ? 'Suelta la palanca para usar los botones' : 'La otra palanca está en uso');
       return false;
     }
+    if (this.#mode === 'DEMO') { this.#simulate(cmd.nombre, 'CONTROL'); return true; }
     if (this.#inFlight) {
       if (repeat) return 'skipped';                       // nunca se acumulan reenvíos
       if (source === 'drive' || source === 'arm') { this.#pending = { cmd, gen: this.#gen }; return 'queued'; }
@@ -104,7 +123,26 @@ class CommandService {
       if (appState.demoRunning) return Promise.reject(new Error('DEMO en curso'));
       if (this.#owner !== source) return Promise.reject(new Error('Otra fuente de control está en uso'));
     }
+    if (this.#mode === 'DEMO') {
+      this.#simulate(cmd.nombre, origen);
+      return Promise.resolve({ status: 0, body: null, simulated: true });
+    }
     return this.#dispatch(cmd, this.#gen, { origen, rethrow: true });
+  }
+
+  /** DEMO: la orden va solo al simulador (gemelo 3D); no hay petición de movimiento físico. */
+  #simulate(name, origen) {
+    bus.emit('cmd:trace', { seq: ++this.#seq, name, phase: 'simulated' });
+    bus.emit('cmd:local', { name, origen });
+  }
+
+  /** DETENER real aunque el modo sea DEMO (al salir de REAL o por seguridad). Devuelve la promesa o null. */
+  realStop() {
+    const stop = catalog.get(STOP);
+    if (!stop) return null;
+    this.#gen++;
+    this.#pending = null;
+    return this.#dispatch(stop, this.#gen);
   }
 
   async #dispatch(cmd, gen, { origen = CONFIG.ORIGEN, rethrow = false } = {}) {
