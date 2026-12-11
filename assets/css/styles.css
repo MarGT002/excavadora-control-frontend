@@ -783,7 +783,8 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .src-legend summary { cursor: pointer; color: var(--primary); font-weight: 600; }
 .src-legend ul { margin: 6px 0 0; padding-left: 18px; }
 /* Teléfono */
-.tel-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.tel-row { display: flex; justify-content: center; }
+#panel-telefono > .src-read { margin-top: 8px; }
 .tel-vis { display: flex; align-items: center; gap: 8px; }
 
 .tel-gauge { margin: 0; display: grid; justify-items: center; gap: 2px; }
@@ -795,7 +796,6 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 .g-dead { fill: rgba(147,197,253,.08); stroke: var(--primary); stroke-dasharray: 3 3; stroke-width: 1; }
 .g-cross { stroke: var(--line); stroke-width: 1; }
 .g-bubble { fill: var(--accent); stroke: #fff; stroke-width: 1.5; transition: cx .08s linear, cy .08s linear; }
-@media (max-width: 899.98px) { .tel-row { grid-template-columns: minmax(0, 1fr); } .tel-vis { justify-content: center; } }
 .tel-wrap { perspective: 400px; display: grid; place-items: center; padding: 6px 0; }
 .tel-phone {
   width: 56px; aspect-ratio: 9 / 18; border-radius: 12px; background: var(--grad); border: 2px solid var(--line-2);

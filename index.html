@@ -273,15 +273,6 @@
               <figure class="tel-gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="g-ring"/><circle cx="50" cy="50" r="9" class="g-dead" id="pt-dead"/><line x1="50" y1="8" x2="50" y2="92" class="g-cross"/><line x1="8" y1="50" x2="92" y2="50" class="g-cross"/><text x="50" y="17" class="g-lbl">▲</text><text x="50" y="91" class="g-lbl">▼</text><text x="13" y="53" class="g-lbl">◀</text><text x="87" y="53" class="g-lbl">▶</text><circle cx="50" cy="50" r="7" class="g-bubble" id="pt-bubble"/></svg><figcaption>Inclinación <span id="pt-level">—</span></figcaption></figure>
               <figure class="tel-gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="g-ring"/><text x="50" y="15" class="g-lbl">0°</text><g id="pt-needle"><path d="M50 14 L56 50 L50 56 L44 50 Z" class="g-needle"/><path d="M50 86 L56 50 L44 50 Z" class="g-tail"/></g><circle cx="50" cy="50" r="4" class="g-hub"/></svg><figcaption>Giro <span id="pt-yaw">—</span></figcaption></figure>
             </div>
-            <dl class="src-read" aria-live="polite">
-              <div><dt>beta</dt><dd id="pt-beta">—</dd></div>
-              <div><dt>gamma</dt><dd id="pt-gamma">—</dd></div>
-              <div><dt>alpha</dt><dd id="pt-alpha">—</dd></div>
-              <div><dt>a vertical</dt><dd id="pt-av">—</dd></div>
-              <div><dt>Gesto</dt><dd id="pt-gesture">—</dd></div>
-              <div><dt>Comando</dt><dd id="pt-cmd">—</dd></div>
-              <div class="src-wide"><dt>Envío</dt><dd id="pt-http">—</dd></div>
-            </dl>
           </div>
           <div class="src-tools">
             <button type="button" class="btn-src" id="pt-sensors"><i class="bi bi-phone-vibrate" aria-hidden="true"></i><span>Activar sensores</span></button>
@@ -299,6 +290,15 @@
             <button type="button" data-tap="LUCES"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><span>Luces</span></button>
             <button type="button" data-tap="BOCINA"><i class="bi bi-megaphone-fill" aria-hidden="true"></i><span>Bocina</span></button>
           </div>
+          <dl class="src-read" aria-live="polite">
+            <div><dt>beta</dt><dd id="pt-beta">—</dd></div>
+            <div><dt>gamma</dt><dd id="pt-gamma">—</dd></div>
+            <div><dt>alpha</dt><dd id="pt-alpha">—</dd></div>
+            <div><dt>a vertical</dt><dd id="pt-av">—</dd></div>
+            <div><dt>Gesto</dt><dd id="pt-gesture">—</dd></div>
+            <div><dt>Comando</dt><dd id="pt-cmd">—</dd></div>
+            <div class="src-wide"><dt>Envío</dt><dd id="pt-http">—</dd></div>
+          </dl>
           <p class="src-status" id="pt-status" aria-live="polite">Abre CONTROL en el teléfono, activa los sensores y calibra.</p>
           <details class="src-legend">
             <summary>Ver gestos</summary>
