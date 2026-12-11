@@ -908,3 +908,31 @@ body[data-view="control"] #vehicle-name[hidden] { display: block !important; }
 /* CONTROL: el envío de cada fuente lo decide el modo global DEMO/REAL (sin selector propio) */
 .view--control .source-panel .src-mode { display: none; }
 .emo-l { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+/* Teléfono vertical: chips de unidad y DEMO/REAL en un solo renglón; el gemelo cede espacio a la fuente activa */
+@media (max-width: 699.98px) and (orientation: portrait) {
+  .center-cell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-content: start; }
+  .center-cell > * { grid-column: 1 / -1; min-width: 0; }
+  .center-cell > .unit-strip { grid-column: 1; flex-wrap: nowrap; justify-content: flex-start; align-items: center; overflow: hidden; }
+  .center-cell > .mode-switch { grid-column: 2; }
+  .center-cell > .unit-strip .mini-chip { min-width: 0; max-width: 100%; overflow: hidden; }
+  .center-cell > .unit-strip .mini-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #chip-gamepad { display: none; }
+  .view--control:not([data-source="palancas"]) .twin-host--control { height: clamp(90px, 15dvh, 150px); }
+  .view--control[data-source="palancas"] .twin-host--control { height: clamp(90px, 14dvh, 150px); }
+}
+/* Teléfonos de poca altura (≤ 760 px en vertical): todo el panel central más compacto para que quepan las palancas */
+@media (max-width: 699.98px) and (orientation: portrait) and (max-height: 760px) {
+  .source-bar { padding: 2px; }
+  .source-btn { min-height: 34px; font-size: .7rem; }
+  .unit-switch { padding-top: 2px; padding-bottom: 2px; }
+  .unit-switch select { height: 34px; min-height: 34px; }
+  .mode-switch button { min-height: 28px; }
+  .view--control[data-source="palancas"] .btn-stop { height: 40px; }
+  .view--control[data-source="palancas"] .aux-grid .btn-aux { min-height: 36px; font-size: .62rem; }
+  .view--control[data-source="palancas"] .aux-grid .btn-aux .bi { font-size: .9rem; }
+  .view--control[data-source="palancas"] .demo-head { display: none; }
+  .view--control[data-source="palancas"] .demo-row .form-select, .view--control[data-source="palancas"] .btn-demo { height: 36px; }
+  .view--control[data-source="palancas"] .twin-host--control { height: clamp(84px, 13dvh, 120px); }
+  .stick-status { font-size: .7rem; }
+}
